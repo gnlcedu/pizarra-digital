@@ -13,6 +13,8 @@ Pizarra digital para el aula que se controla desde otro dispositivo (celular o t
 - **Escritura y dibujo:** lápiz, resaltador, borrador, texto, línea, flecha, rectángulo y círculo; 8 colores + selector libre; 4 grosores.
 - **Mover y editar:** herramienta de selección para mover trazos; Supr para eliminar; deshacer/rehacer.
 - **Fondos:** patrón (liso, cuadrícula, plano cartesiano, renglones, puntos) combinable con cualquier color; las líneas se aclaran solas en fondos oscuros. Se puede aplicar a todas las páginas.
+- **Graficador de funciones (f(x)):** escribe `2x + 1`, `x^2 - 4`, `sqrt(x)`, `sin(x)`… y se dibuja sobre el plano cartesiano con su etiqueta (1 cuadro = 1 unidad). Admite multiplicación implícita (`2x`, `3(x+1)`), coma decimal, `^`, `sqrt`, `abs`, `sin`, `cos`, `tan`, `log`, `ln`, `pi`.
+- **Instrumentos de geometría:** regla (mover, girar con ajuste cada 15° y trazar líneas rectas junto a su borde), transportador (0–180° en doble escala, movible y giratorio) y compás (mover la punta, ajustar el radio con el lápiz y girar la perilla para trazar arcos o circunferencias). Se sincronizan con el control remoto.
 - **Presentar documentos:** importa imágenes o PDF (cada página se convierte en una página anotable). Para PowerPoint o Google Slides, expórtalos como PDF.
 - **Páginas:** crear, duplicar, eliminar y navegar con vista en miniatura.
 - **Herramientas de aula:** puntero láser, temporizador/cronómetro con alarma, selector de estudiantes al azar (sin repetir) y cortina para tapar y descubrir contenido.

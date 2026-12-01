@@ -1,0 +1,31 @@
+# Pizarra Digital
+
+Pizarra digital para el aula que se controla desde otro dispositivo (celular o tableta). Funciona en el navegador, sin instalar nada y sin cuentas.
+
+## Cómo usarla
+
+1. Abre la pizarra en la computadora conectada al proyector o TV.
+2. Pulsa **Conectar** y escanea el código QR con el celular (o abre la pizarra en el celular y escribe el código de 5 letras).
+3. Todo lo que dibujes, importes o cambies en un dispositivo aparece al instante en el otro.
+
+## Funciones
+
+- **Escritura y dibujo:** lápiz, resaltador, borrador, texto, línea, flecha, rectángulo y círculo; 8 colores + selector libre; 4 grosores.
+- **Mover y editar:** herramienta de selección para mover trazos; Supr para eliminar; deshacer/rehacer.
+- **Fondos:** patrón (liso, cuadrícula, plano cartesiano, renglones, puntos) combinable con cualquier color; las líneas se aclaran solas en fondos oscuros. Se puede aplicar a todas las páginas.
+- **Presentar documentos:** importa imágenes o PDF (cada página se convierte en una página anotable). Para PowerPoint o Google Slides, expórtalos como PDF.
+- **Páginas:** crear, duplicar, eliminar y navegar con vista en miniatura.
+- **Herramientas de aula:** puntero láser, temporizador/cronómetro con alarma, selector de estudiantes al azar (sin repetir) y cortina para tapar y descubrir contenido.
+- **Modo presentación** y pantalla completa.
+- **Exportar:** página actual en PNG o la clase completa en PDF.
+- **Respaldo automático** en el navegador de la pizarra principal.
+
+## Atajos
+
+`L` lápiz · `H` resaltador · `E` borrador · `V` mover · `T` texto · `X` láser · `←/→` páginas · `Ctrl+Z / Ctrl+Y` · `P` presentar · `Esc` salir. `Ctrl+V` pega una imagen como página nueva; también se pueden arrastrar archivos.
+
+## Detalles técnicos
+
+- Un solo archivo `index.html`, publicado con GitHub Pages.
+- Conexión entre dispositivos por WebRTC ([PeerJS](https://peerjs.com/)). Los datos viajan directo entre dispositivos; ambos necesitan internet. En algunas redes institucionales muy restringidas WebRTC puede bloquearse; en ese caso usa los datos móviles del celular.
+- PDF con [pdf.js](https://mozilla.github.io/pdf.js/), exportación con [jsPDF](https://github.com/parallax/jsPDF), QR con qrcodejs.

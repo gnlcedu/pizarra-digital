@@ -73,7 +73,10 @@ footer::-webkit-scrollbar{display:none}
 #livebar.show{display:flex}#livebar button{min-height:36px;padding:0 12px;border-radius:999px}
 #liveTxt{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dot{width:10px;height:10px;border-radius:50%;background:#ff3b30;flex:none;animation:bl 1s steps(2) infinite}
-#vid{position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+#scrv{position:absolute;inset:0;background:#0b0b0d;display:none;z-index:4}#scrv.show{display:block}
+#svid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0b0b0d}
+#scv{position:absolute;touch-action:none;cursor:crosshair}
+#scmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#c7c7cc;font-size:18px;text-align:center;max-width:min(560px,90%);display:none}#scmsg button{min-height:52px;padding:0 20px;font-size:16px}
 #psheet{position:fixed;left:0;right:0;bottom:0;background:var(--g1);border-top:1px solid var(--g3);z-index:14;padding:10px 12px calc(10px + env(safe-area-inset-bottom));display:none;flex-direction:column;gap:10px;box-shadow:0 -10px 30px #0008}
 #psheet.show{display:flex}
 .prow{display:flex;gap:8px;align-items:stretch}
@@ -214,7 +217,8 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
   </div>
   <div id="subs"></div>
   <div id="bigmsg"></div>
-  <div id="livebar"><span class="dot"></span><span id="liveTxt">En vivo</span><button id="lvFreeze" title="Guardar la imagen actual como página para anotarla">Congelar</button><button id="lvGo">Ver en vivo</button><button id="lvStop">Detener</button></div>
+  <div id="scrv"><video id="svid" autoplay muted playsinline></video><canvas id="scv"></canvas><div id="scmsg"></div></div>
+  <div id="livebar"><span class="dot"></span><span id="liveTxt">En vivo</span><button id="lvFreeze" title="Guardar la imagen actual como página para anotarla">Congelar</button><button id="lvClr">Borrar trazos</button><button id="lvGo">Ver pizarra</button><button id="lvStop">Detener</button></div>
   <div id="fpanel">
     <div class="fhead"><b>Graficar función</b><button id="fClose" title="Cerrar">✕</button></div>
     <div class="frow"><span>y =</span><input id="fIn" placeholder="2x + 1" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="fGo" class="on">Graficar</button></div>
@@ -313,7 +317,7 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
   <p><b>Atajos:</b> L lápiz · H resaltador · E borrador · V mover · M mano · T texto · X láser · +/− zoom · ←/→ páginas · Ctrl+Z / Ctrl+Y · Supr borra lo seleccionado · P presentar · Esc salir.</p>
   <p><b>Mensajes:</b> envía mensajes entre los dispositivos conectados. Marca "Mostrar en grande" para que el aviso aparezca sobre la pizarra.</p>
   <p><b>Subtítulos:</b> pulsa Subtítulos y Empezar a dictar (mejor desde el celular). Lo que dices aparece como subtítulos en la pizarra y queda una transcripción que puedes copiar o descargar.</p>
-  <p><b>Compartir pantalla:</b> desde una computadora (Chrome, Edge o Firefox) pulsa Compartir y elige la ventana de PowerPoint, Word, Excel o el navegador. Se ve en vivo en la pizarra y en los dispositivos conectados, y puedes anotar encima. Congelar guarda la imagen actual como página. Los celulares pueden ver y anotar, pero no compartir su pantalla.</p>
+  <p><b>Compartir pantalla:</b> desde una computadora (Chrome, Edge o Firefox) pulsa Compartir y elige la ventana de PowerPoint, Word, Excel o el navegador. Se ve en vivo a pantalla completa en la pizarra y en los dispositivos conectados, sin cambiar tus páginas, y puedes anotar encima con lápiz, resaltador, borrador y láser. Ver pizarra/Ver pantalla alterna entre ambas. Congelar guarda la imagen actual con tus trazos como página nueva. Los celulares pueden ver y anotar, pero no compartir su pantalla.</p>
   <p><b>Presentador:</b> en el celular abre Presentador para ver miniaturas, la siguiente página, el tiempo y botones grandes de avance.</p>
   <p><b>Zoom:</b> pellizca con dos dedos, usa Ctrl + rueda del ratón o los botones de lupa. Con zoom, desplázate con la mano (M), con dos dedos o con la rueda. 0 vuelve al 100%. El zoom se sincroniza con el control remoto.</p>
   <p><b>Matemática:</b> f(x) grafica funciones como 2x+1, x^2-4 o sin(x) sobre el plano cartesiano. Regla: arrástrala para moverla, gira con el botón naranja y traza líneas rectas dibujando junto a su borde numerado. Transportador: muévelo y gíralo igual. Compás: mueve la punta (centro), ajusta el radio con el lápiz y gira la perilla naranja para trazar el arco.</p>
@@ -352,7 +356,6 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
     <button id="psClose" title="Cerrar vista de presentador">✕</button></div>
   <div class="pmid"><div class="pnext"><small>Siguiente</small><canvas id="psNextC" width="320" height="180"></canvas></div><div id="psStrip"></div></div>
 </div>
-<video id="vid" autoplay muted playsinline></video>
 <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
 <div id="toast"></div>
 
@@ -540,6 +543,12 @@ function apply(m){
     case 'nav':{const i=S.pages.findIndex(x=>x.id===m.id);if(i>=0){if(i!==S.cur)V={z:1,x:0,y:0};S.cur=i;sel=null}updZ();break}
     case 'view':setView(m.V,false);return;
     case 'scr':onScr(m);return;
+    case 'sview':setSview(!!m.show,false);return;
+    case 'lop':{const o=lClean(m.op);if(o&&!LOPS.some(x=>x.id===o.id))LOPS.push(o);delete lLive[m.from];drawL();updLive();return}
+    case 'llive':{const o=lClean(m.op);if(o)lLive[m.from]=o;drawL();return}
+    case 'ldel':{const ids=Array.isArray(m.ids)?m.ids.map(String):[];LOPS=LOPS.filter(o=>!ids.includes(o.id));drawL();updLive();return}
+    case 'lclr':LOPS=[];lLive={};drawL();updLive();return;
+    case 'lptr':ltrail.push({x:n01(m.x),y:n01(m.y),t:performance.now()});drawL();return;
     case 'msg':addMsg(m.mm);return;
     case 'sub':subInt=String(m.text||'').slice(0,500);subRender();return;
     case 'subf':subLine(m.l);return;
@@ -551,7 +560,7 @@ function apply(m){
     case 'cover':setCover(m.on,m.v);return;
     case 'pick':showPick(m.name);return;
     case 'names':names=Array.isArray(m.list)?m.list.map(String):[];pool=[];store.set('pz-names',names);return;
-    case 'full':{const st=m.state;if(!st||!Array.isArray(st.S?.pages))return;S=st.S;S.pages.forEach(norm);names=st.names||names;store.set('pz-names',names);if(st.timer)setTimer(st.timer);setCover(st.cover?.on,st.cover?.v||0);if(st.G)G=geoClean(st.G);if(st.V)setView(st.V,false);if(Array.isArray(st.msgs)){msgs=[];st.msgs.forEach(x=>addMsg(x,true))}if(Array.isArray(st.subs)){subLines=[];st.subs.forEach(subLine)}U.length=0;Rd.length=0;sel=null;break}
+    case 'full':{const st=m.state;if(!st||!Array.isArray(st.S?.pages))return;S=st.S;S.pages.forEach(norm);names=st.names||names;store.set('pz-names',names);if(st.timer)setTimer(st.timer);setCover(st.cover?.on,st.cover?.v||0);if(st.G)G=geoClean(st.G);if(st.V)setView(st.V,false);if(Array.isArray(st.msgs)){msgs=[];st.msgs.forEach(x=>addMsg(x,true))}if(Array.isArray(st.subs)){subLines=[];st.subs.forEach(subLine)}if(Array.isArray(st.lops))LOPS=st.lops.map(lClean).filter(Boolean);if(st.scrS&&st.scrS.on&&!scr){onScr({on:true,who:st.scrS.who});if(st.scrS.view===false)setSview(false,false)}U.length=0;Rd.length=0;sel=null;break}
     default:return;
   }
   save();draw();
@@ -936,42 +945,78 @@ function showPick(name){
 $('#pickres').onclick=()=>{$('#pickres').style.display='none'};
 
 /* ---------- screen share ---------- */
-const vid=$('#vid');let scr=null,scrOwn=false,outs=[],inc=null;
-const livePage=()=>S.pages.find(p=>p.live);
-function setStream(s,own){if(scr===s&&scrOwn===!!own)return;scr=s;scrOwn=!!own;vid.srcObject=s||null;
-  if(s){vid.play().catch(()=>{});const t=s.getVideoTracks()[0];if(t)t.addEventListener('ended',()=>{if(scr!==s)return;if(scrOwn)stopShare();else setStream(null)})}
-  draw()}
-function updLive(){const lp=livePage(),onLive=!!(lp&&pg()===lp),b=$('#livebar');b.classList.toggle('show',!!scr);
-  if(!scr)return;$('#liveTxt').textContent=scrOwn?'Compartiendo tu pantalla':'Pantalla en vivo';
-  $('#lvFreeze').hidden=!onLive;$('#lvGo').hidden=onLive||!lp;$('#lvStop').hidden=!scrOwn;$('#bShare').classList.toggle('on',scrOwn)}
+const vid=$('#svid'),scrv=$('#scrv'),scv=$('#scv'),sctx=scv.getContext('2d');
+let scr=null,scrOwn=false,outs=[],inc=null,scrWait=false,scrWho='',sview=false,LOPS=[],lcur=null,lLive={},waitT=0,ltrail=[],lraf2=0,lastL=0,SRc={x:0,y:0,w:1,h:1};
+function layoutScr(){const sw=scrv.clientWidth||stage.clientWidth,sh=scrv.clientHeight||stage.clientHeight,vw=vid.videoWidth||16,vh=vid.videoHeight||9,s=Math.min(sw/vw,sh/vh),w=vw*s,h=vh*s;
+  SRc={x:(sw-w)/2,y:(sh-h)/2,w,h};Object.assign(scv.style,{left:SRc.x+'px',top:SRc.y+'px',width:w+'px',height:h+'px'});
+  const d=Math.min(devicePixelRatio||1,2);scv.width=Math.max(1,Math.round(w*d));scv.height=Math.max(1,Math.round(h*d));drawL()}
+function drawL(){const w=scv.width,h=scv.height,f=w/1600;sctx.setTransform(1,0,0,1,0,0);sctx.clearRect(0,0,w,h);
+  const one=o=>{if(!o||!o.p||!o.p.length)return;sctx.save();sctx.lineCap='round';sctx.lineJoin='round';sctx.strokeStyle=sctx.fillStyle=o.c;let lw=o.s*f;if(o.t==='hl'){sctx.globalAlpha=.35;lw*=3}sctx.lineWidth=lw;const p=o.p;
+    if(p.length<=4){sctx.beginPath();sctx.arc(p[0]*w,p[1]*h,lw/2,0,7);sctx.fill()}else{sctx.beginPath();sctx.moveTo(p[0]*w,p[1]*h);for(let i=2;i<p.length-2;i+=2)sctx.quadraticCurveTo(p[i]*w,p[i+1]*h,(p[i]+p[i+2])/2*w,(p[i+1]+p[i+3])/2*h);sctx.lineTo(p[p.length-2]*w,p[p.length-1]*h);sctx.stroke()}sctx.restore()};
+  LOPS.forEach(one);for(const q in lLive)one(lLive[q]);one(lcur);
+  const now=performance.now();ltrail=ltrail.filter(q=>now-q.t<900);ltrail.forEach(q=>{const a=1-(now-q.t)/900;sctx.fillStyle=`rgba(255,40,20,${a*.5})`;sctx.beginPath();sctx.arc(q.x*w,q.y*h,(6+10*a)*f*2,0,7);sctx.fill()});
+  const l=ltrail[ltrail.length-1];if(l){sctx.fillStyle='#ff2a14';sctx.beginPath();sctx.arc(l.x*w,l.y*h,11*f*2,0,7);sctx.fill()}
+  if(ltrail.length&&!lraf2)lraf2=requestAnimationFrame(()=>{lraf2=0;drawL()})}
+const n01=v=>Math.max(0,Math.min(1,+v||0));
+function lClean(o){if(!o||!Array.isArray(o.p))return null;return{id:String(o.id||uid()),t:o.t==='hl'?'hl':'pen',c:/^#[0-9a-f]{3,8}$/i.test(o.c)?o.c:'#ff2a14',s:Math.max(1,Math.min(60,+o.s||6)),p:o.p.slice(0,20000).map(n01)}}
+const lpt=e=>{const r=scv.getBoundingClientRect();return[Math.round(n01((e.clientX-r.left)/r.width)*1e4)/1e4,Math.round(n01((e.clientY-r.top)/r.height)*1e4)/1e4]};
+let ldown=false,lerase=false;
+scv.addEventListener('pointerdown',e=>{if(e.button>0)return;try{scv.setPointerCapture(e.pointerId)}catch{}ldown=true;const[x,y]=lpt(e);
+  if(tool==='laser'){ltrail.push({x,y,t:performance.now()});drawL();transmit({t:'lptr',x,y,from:me});return}
+  if(tool==='erase'){lerase=true;lErase(x,y);return}
+  lcur={id:uid(),t:tool==='hl'?'hl':'pen',c:color,s:size,p:[x,y]};drawL()});
+scv.addEventListener('pointermove',e=>{if(!ldown)return;const[x,y]=lpt(e),n=performance.now();
+  if(tool==='laser'){ltrail.push({x,y,t:n});drawL();if(n-lastL>30){lastL=n;transmit({t:'lptr',x,y,from:me})}return}
+  if(lerase){lErase(x,y);return}
+  if(lcur){lcur.p.push(x,y);drawL();if(n-lastL>70){lastL=n;transmit({t:'llive',op:lcur,from:me})}}});
+const lup=()=>{if(!ldown)return;ldown=false;lerase=false;if(lcur){const o=lcur;lcur=null;LOPS.push(o);drawL();transmit({t:'lop',op:o,from:me});updLive()}};
+scv.addEventListener('pointerup',lup);scv.addEventListener('pointercancel',lup);
+function lErase(x,y){const w=SRc.w,h=SRc.h;const hit=LOPS.filter(o=>{const p=o.p;for(let i=0;i<p.length;i+=2)if(Math.hypot((p[i]-x)*w,(p[i+1]-y)*h)<16)return true;return false});
+  if(!hit.length)return;const ids=hit.map(o=>o.id);LOPS=LOPS.filter(o=>!ids.includes(o.id));drawL();transmit({t:'ldel',ids,from:me});updLive()}
+function showScrMsg(k){const el=$('#scmsg');el.innerHTML='';if(!k){el.style.display='none';return}el.style.display='block';
+  if(k==='tap'){const b=document.createElement('button');b.className='on';b.textContent='Toca para ver la pantalla compartida';b.onclick=()=>{vid.play().then(()=>showScrMsg('')).catch(()=>{})};el.append(b);return}
+  const p=document.createElement('p');p.textContent=k==='wait'?'Conectando con la pantalla compartida'+(scrWho?' de '+scrWho:'')+'…':'No llega el video de la pantalla compartida. La red puede estar bloqueando la transmisión entre equipos: conecten ambos a la misma Wi-Fi o compartan desde la computadora del proyector.';el.append(p)}
+function setStream(s,own){if(scr===s&&scrOwn===!!own)return;scr=s;scrOwn=!!own;vid.srcObject=s||null;clearTimeout(waitT);
+  if(s){scrWait=false;showScrMsg('');const pp=vid.play();if(pp&&pp.catch)pp.catch(()=>showScrMsg('tap'));
+    const t=s.getVideoTracks()[0];if(t)t.addEventListener('ended',()=>{if(scr!==s)return;if(scrOwn)stopShare();else{setStream(null);endScr()}});setSview(true,false)}
+  updLive()}
+vid.addEventListener('loadedmetadata',layoutScr);vid.addEventListener('resize',layoutScr);vid.addEventListener('playing',()=>{showScrMsg('');layoutScr()});
+new ResizeObserver(()=>{if(sview)layoutScr()}).observe(scrv);
+function setSview(on,send){sview=!!on&&(!!scr||scrWait);scrv.classList.toggle('show',sview);if(sview)layoutScr();if(send)transmit({t:'sview',show:!!on,from:me});updLive()}
+function endScr(){scrWait=false;clearTimeout(waitT);LOPS=[];lLive={};lcur=null;showScrMsg('');setSview(false,false);updLive()}
+function updLive(){const b=$('#livebar'),on=!!scr||scrWait;b.classList.toggle('show',on);$('#bShare').classList.toggle('on',scrOwn);if(!on)return;
+  $('#liveTxt').textContent=scrOwn?'Compartiendo tu pantalla':scr?'Pantalla de '+(scrWho||'otro equipo'):'Conectando…';
+  $('#lvFreeze').hidden=!(scr&&sview);$('#lvClr').hidden=!(sview&&LOPS.length);$('#lvGo').textContent=sview?'Ver pizarra':'Ver pantalla';$('#lvStop').hidden=!scrOwn}
 function callPeer(id,s){if(!peer)return;try{const c=peer.call(id,s);if(c){outs.push(c);c.on('close',()=>{outs=outs.filter(x=>x!==c)});c.on('error',()=>{})}}catch{}}
 function closeOuts(){for(const c of outs)try{c.close()}catch{};outs=[]}
 function sendStream(s,except){closeOuts();if(isHost){for(const c of conns)if(c.open&&c.peer!==except)callPeer(c.peer,s)}else if(hostConn&&hostConn.open)callPeer(hostConn.peer,s)}
 function onCall(call){try{call.answer()}catch{return}if(inc&&inc!==call)try{inc.close()}catch{};inc=call;
-  call.on('stream',s=>{if(scr===s)return;if(scrOwn){scr.getTracks().forEach(t=>t.stop());scrOwn=false}setStream(s,false);if(isHost)sendStream(s,call.peer);toast('Pantalla compartida recibida')});
+  call.on('stream',s=>{if(scr===s)return;if(scrOwn){scr.getTracks().forEach(t=>t.stop());scrOwn=false}setStream(s,false);if(isHost)sendStream(s,call.peer)});
   call.on('close',()=>{if(inc===call)inc=null});call.on('error',()=>{})}
-function onScr(m){if(m.on){if(scrOwn&&m.from!==me){scr.getTracks().forEach(t=>t.stop());closeOuts();setStream(null)}}
-  else if(!scrOwn){if(inc)try{inc.close()}catch{};inc=null;if(isHost)closeOuts();setStream(null)}updLive()}
+function onScr(m){
+  if(m.on){scrWho=String(m.who||'').slice(0,20);if(scrOwn&&m.from!==me){scr.getTracks().forEach(t=>t.stop());closeOuts();scr=null;scrOwn=false;vid.srcObject=null}
+    if(!scr){scrWait=true;LOPS=[];lLive={};setSview(true,false);showScrMsg('wait');clearTimeout(waitT);waitT=setTimeout(()=>{if(!scr&&scrWait)showScrMsg('fail')},15000)}}
+  else if(!scrOwn){if(inc)try{inc.close()}catch{};inc=null;if(isHost)closeOuts();setStream(null);endScr()}
+  updLive()}
 async function startShare(){
   if(scrOwn){stopShare();return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Este dispositivo no permite compartir pantalla. Usa una computadora con Chrome, Edge o Firefox.',5000);return}
   let s;try{s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15,max:24},width:{max:1920},height:{max:1080}},audio:false})}
   catch(err){if(err&&err.name!=='NotAllowedError'&&err.name!=='AbortError')toast('No se pudo compartir la pantalla en este dispositivo.',4000);return}
   if(inc)try{inc.close()}catch{};inc=null;
-  setStream(s,true);transmit({t:'scr',on:true,from:me});
-  let lp=livePage();if(!lp){lp=newPage('none',null,'#111114');lp.live=true;act({t:'addpages',at:S.cur+1,pages:[lp]})}
-  act({t:'nav',id:lp.id});sendStream(s);toast('Compartiendo pantalla');
-}
-function stopShare(){if(scr&&scrOwn)scr.getTracks().forEach(t=>t.stop());closeOuts();setStream(null);transmit({t:'scr',on:false,from:me});
-  const lp=livePage();if(lp&&!lp.ops.length){act({t:'delpage',id:lp.id})}updLive()}
-function freeze(){const lp=pg();if(!lp.live||!scr||!vid.videoWidth){toast('No hay imagen en vivo para congelar');return}
-  const s=Math.min(1,2560/vid.videoWidth),c=document.createElement('canvas');c.width=Math.round(vid.videoWidth*s);c.height=Math.round(vid.videoHeight*s);
-  const x=c.getContext('2d');x.drawImage(vid,0,0,c.width,c.height);const np=newPage('none',c.toDataURL('image/jpeg',.85));
-  np.ops=clone(lp.ops).map(o=>({...o,id:uid()}));const i=S.pages.indexOf(lp);
-  act({t:'addpages',at:i+1,pages:[np]});if(lp.ops.length)act({t:'clear',p:lp.id});act({t:'nav',id:np.id});toast('Imagen congelada como página '+(i+2))}
+  scrWho=myN();LOPS=[];lLive={};transmit({t:'lclr',from:me});
+  setStream(s,true);transmit({t:'scr',on:true,who:myN(),from:me});sendStream(s);
+  toast('Compartiendo pantalla. Tus páginas no cambian; usa "Ver pizarra" para volver a ellas.',4500)}
+function stopShare(){if(scr&&scrOwn)scr.getTracks().forEach(t=>t.stop());closeOuts();setStream(null);transmit({t:'scr',on:false,from:me});endScr()}
+function freeze(){if(!scr||!vid.videoWidth){toast('No hay imagen en vivo para congelar');return}
+  const vw=vid.videoWidth,vh=vid.videoHeight,s=Math.min(1,2560/vw),c=document.createElement('canvas');c.width=Math.round(vw*s);c.height=Math.round(vh*s);c.getContext('2d').drawImage(vid,0,0,c.width,c.height);
+  const np=newPage('none',c.toDataURL('image/jpeg',.85)),fs=Math.min(W/vw,H/vh),bw=vw*fs,bh=vh*fs,ox=(W-bw)/2,oy=(H-bh)/2;
+  np.ops=LOPS.map(o=>({id:uid(),t:o.t,c:o.c,s:R2(o.s*bw/1600),p:o.p.map((v,i)=>R2(i%2?oy+v*bh:ox+v*bw))}));
+  act({t:'addpages',at:S.cur+1,pages:[np]});act({t:'nav',id:np.id});LOPS=[];lLive={};drawL();transmit({t:'lclr',from:me});setSview(false,true);
+  toast('Imagen congelada como página '+(S.cur+1)+'. Pulsa "Ver pantalla" para volver al vivo.',4500)}
 $('#bShare').onclick=startShare;$('#lvStop').onclick=stopShare;$('#lvFreeze').onclick=freeze;
-$('#lvGo').onclick=()=>{const lp=livePage();if(lp)act({t:'nav',id:lp.id})};
-setInterval(()=>{if(scr&&!document.hidden&&pg()&&pg().live)draw()},50);
+$('#lvGo').onclick=()=>setSview(!sview,true);
+$('#lvClr').onclick=()=>{LOPS=[];lLive={};drawL();transmit({t:'lclr',from:me});updLive()};
 
 /* ---------- presenter view ---------- */
 let psOpen=false,psT0=0,psKey='';
@@ -1026,7 +1071,7 @@ const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,recOn=false,subLines=[],subInt='',subHideT=0,lastSub=0;
 let SUB=Object.assign({lang:'es-DO',fs:30,pos:'bottom',show:true},store.get('pz-sub',{}));
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
-function subRender(){const el=$('#subs');el.classList.toggle('top',SUB.pos==='top');el.style.setProperty('--subfs',Math.round(SUB.fs*(innerWidth<700?.6:1))+'px');el.innerHTML='';
+function subRender(){const el=$('#subs');el.classList.toggle('top',SUB.pos==='top');el.style.setProperty('--subfs',Math.round(SUB.fs*Math.max(.5,Math.min(1.5,stage.clientWidth/1280)))+'px');el.innerHTML='';
   if(!SUB.show){el.style.display='none';return}
   const lines=subInt?[...subLines.slice(-1).map(l=>[l.text,0]),[subInt,1]]:subLines.slice(-2).map(l=>[l.text,0]);
   lines.forEach(([t,i],n)=>{const s=document.createElement('span');s.textContent=t;if(i)s.className='it';el.append(s);if(n<lines.length-1)el.append(document.createElement('br'))});
@@ -1087,6 +1132,7 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- connection (PeerJS / WebRTC) ---------- */
 let peer=null,isHost=true,conns=[],hostConn=null,code=null,tries=0,retryT=0;
+const PCFG={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:global.stun.twilio.com:3478'}]}};
 const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const genCode=()=>Array.from({length:5},()=>ALPH[Math.floor(Math.random()*ALPH.length)]).join('');
 function status(t,ok){const c=$('#conn');c.textContent=t;c.classList.toggle('ok',!!ok)}
@@ -1095,13 +1141,13 @@ function transmit(m,except){
   else if(hostConn&&hostConn.open){try{hostConn.send(m)}catch{}}
 }
 function onData(m,c){if(!m||typeof m!=='object'||typeof m.t!=='string')return;if(m.t==='full'&&isHost)return;apply(m);if(isHost&&m.t!=='full')transmit(m,c)}
-const snapshot=()=>({S,G,V,msgs,subs:subLines,names,timer:{show:T.show,mode:T.mode,ms:tval(),run:T.run},cover:CV});
+const snapshot=()=>({S,G,V,msgs,subs:subLines,lops:LOPS,scrS:{on:!!scr||scrWait,who:scrWho,view:sview},names,timer:{show:T.show,mode:T.mode,ms:tval(),run:T.run},cover:CV});
 const joinUrl=()=>location.origin+location.pathname+'?c='+code;
 function hostStatus(){const n=conns.filter(c=>c.open).length;status(n?`Código ${code} · ${n} conectado${n>1?'s':''}`:`Código ${code}`,n>0);$('#cCount').textContent=n?`${n} dispositivo${n>1?'s':''} conectado${n>1?'s':''}.`:'Ningún dispositivo conectado todavía.'}
 function startHost(){
   if(!window.Peer){status('Sin conexión remota');return}
   isHost=true;code=code||store.get('pz-code',null)||genCode();
-  peer=new Peer(PFX+code);
+  peer=new Peer(PFX+code,PCFG);
   peer.on('open',()=>{tries=0;store.set('pz-code',code);hostStatus();fillConnect()});
   peer.on('call',onCall);
   peer.on('connection',c=>{
@@ -1110,24 +1156,29 @@ function startHost(){
     c.on('close',()=>{conns=conns.filter(x=>x!==c);hostStatus()});
     c.on('error',()=>{});
   });
-  peer.on('disconnected',()=>{status('Reconectando…');setTimeout(()=>{try{peer.reconnect()}catch{}},1500)});
+  peer.on('disconnected',()=>{const live=conns.some(c=>c.open);status(live?`Código ${code} · reconectando enlace…`:'Reconectando…',live);setTimeout(()=>{try{if(!peer.destroyed&&peer.disconnected)peer.reconnect()}catch{}},1500)});
   peer.on('error',e=>{
-    if(e.type==='unavailable-id'){peer.destroy();if(++tries<4){status('Recuperando código…');setTimeout(startHost,3000)}else{tries=0;code=genCode();startHost()}}
-    else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'){status('Sin internet · modo local');clearTimeout(retryT);retryT=setTimeout(()=>{try{peer.destroy()}catch{};startHost()},8000)}
+    if(e.type==='unavailable-id'){peer.destroy();if(++tries<14){status('Recuperando código '+code+'…');setTimeout(startHost,5000)}else{tries=0;code=genCode();startHost()}}
+    else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){const live=conns.some(c=>c.open);status(live?`Código ${code} · reconectando enlace…`:'Reconectando…',live);clearTimeout(retryT);
+      retryT=setTimeout(()=>{if(peer.destroyed){conns=[];startHost()}else if(peer.disconnected){try{peer.reconnect()}catch{}}},4000)}
   });
 }
+let jtries=0,jT=0;
+function wire(c){const hc=hostConn;
+  hc.on('open',()=>{if(hc!==hostConn)return;jtries=0;status('Controlando '+c,true);toast('Conectado a la pizarra '+c);fillConnect()});
+  hc.on('data',d=>onData(d,hc));
+  hc.on('close',()=>{if(hc!==hostConn)return;status('Reconectando con '+c+'…');if(!isHost)setTimeout(()=>{if(!isHost&&code===c&&(!hostConn||!hostConn.open))joinHost(c)},3000)})}
 function joinHost(c){
   c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Código no válido');return}
   try{peer&&peer.destroy()}catch{};conns=[];isHost=false;code=c;status('Conectando a '+c+'…');
-  peer=new Peer();
+  peer=new Peer(PCFG);
   peer.on('call',onCall);
+  peer.on('disconnected',()=>{setTimeout(()=>{try{if(!peer.destroyed&&peer.disconnected)peer.reconnect()}catch{}},2000)});
   peer.on('open',()=>{
-    hostConn=peer.connect(PFX+c,{reliable:true});
-    hostConn.on('open',()=>{status('Controlando '+c,true);toast('Conectado a la pizarra '+c);fillConnect()});
-    hostConn.on('data',d=>onData(d,hostConn));
-    hostConn.on('close',()=>{status('Desconectado de '+c);if(!isHost)setTimeout(()=>{if(!isHost&&(!hostConn||!hostConn.open))joinHost(c)},3000)});
+    hostConn=peer.connect(PFX+c,{reliable:true});wire(c);
   });
-  peer.on('error',e=>{if(e.type==='peer-unavailable'){status('Pizarra '+c+' no encontrada');toast('No se encontró la pizarra '+c+'. Revisa que esté abierta.',4000)}});
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){status('Buscando pizarra '+c+'…');if(++jtries===1)toast('Buscando la pizarra '+c+'. Revisa que esté abierta; se reintenta solo.',4000);clearTimeout(jT);jT=setTimeout(()=>{if(!isHost&&code===c&&!(hostConn&&hostConn.open)){try{hostConn&&hostConn.close()}catch{}hostConn=peer.connect(PFX+c,{reliable:true});wire(c)}},5000)}
+    else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){if(!(hostConn&&hostConn.open)){status('Reconectando…');setTimeout(()=>{if(!isHost&&!(hostConn&&hostConn.open))joinHost(c)},5000)}}});
 }
 function leaveHost(){isHost=true;try{hostConn&&hostConn.close();peer&&peer.destroy()}catch{};hostConn=null;code=null;S=store.get('pz-state',null)||{pages:[newPage()],cur:0};history.replaceState(null,'',location.pathname);draw();startHost();fillConnect()}
 let qrObj=null;

@@ -11,6 +11,8 @@ Pizarra digital para el aula que se controla desde otro dispositivo (celular o t
 ## Funciones
 
 - **Escritura y dibujo:** lápiz, resaltador, borrador, texto, línea, flecha, rectángulo y círculo; 8 colores + selector libre; 4 grosores.
+- **Editar texto:** con Mover (V) selecciona un texto o cuadro y cambia su color o tamaño con la paleta, con A−/A+ o arrastrando la esquina naranja; doble clic o *Editar texto* para cambiar lo escrito.
+- **Cuadro de texto (B):** dibuja el cuadro y escribe; el texto se acomoda al ancho y se reduce solo si no cabe. *Llenar cuadro* hace que ocupe todo el espacio, y al cambiar el tamaño del cuadro el texto se reacomoda.
 - **Mover y editar:** herramienta de selección para mover trazos; Supr para eliminar; deshacer/rehacer.
 - **Fondos:** patrón (liso, cuadrícula, plano cartesiano, renglones, puntos) combinable con cualquier color; las líneas se aclaran solas en fondos oscuros. Se puede aplicar a todas las páginas.
 - **Graficador de funciones (f(x)):** escribe `2x + 1`, `x^2 - 4`, `sqrt(x)`, `sin(x)`… y se dibuja sobre el plano cartesiano con su etiqueta (1 cuadro = 1 unidad). Admite multiplicación implícita (`2x`, `3(x+1)`), coma decimal, `^`, `sqrt`, `abs`, `sin`, `cos`, `tan`, `log`, `ln`, `pi`.

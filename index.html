@@ -113,6 +113,9 @@ footer::-webkit-scrollbar{display:none}
 .code{font-size:44px;font-weight:700;letter-spacing:6px;color:var(--ac);text-align:center}
 #qr{display:flex;justify-content:center;margin:12px 0}#qr img,#qr canvas{background:#fff;padding:10px;border-radius:12px}
 .link{font-size:13px;color:var(--mu);word-break:break-all;text-align:center}
+.mo,.lblm{display:none!important}
+#conn{cursor:pointer}
+.pop{max-height:calc(100vh - 80px);overflow-y:auto}
 .pop{position:fixed;background:var(--g1);border:1px solid var(--g3);border-radius:14px;padding:6px;display:none;flex-direction:column;z-index:15;box-shadow:0 12px 40px #000a;min-width:210px}
 .pop.show{display:flex}.pop button{background:none;justify-content:flex-start}.pop button:hover,.pop button.on{background:var(--g2);color:var(--tx)}
 .pop button.on{box-shadow:inset 3px 0 0 var(--ac)}
@@ -151,6 +154,13 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
 .lbl{display:none}
 @media(min-width:1500px){.lbl{display:inline}}
 @media(max-width:760px){
+ header .hm{display:none}
+ #bConnect{background:var(--ac);color:#111}#bConnect .lbl,.lblm{display:inline!important}
+ .pop button.mo{display:flex!important}.pop hr.mo{display:block!important;width:100%;border:0;border-top:1px solid var(--g3);margin:4px 0}.badge.mo:not([hidden]){display:inline-flex!important}
+ .brand{font-size:16px;margin-right:2px}
+ footer{flex-wrap:wrap;row-gap:6px;justify-content:center;padding:6px 8px}footer .sp{display:none}footer .grp{gap:4px}footer button{min-height:38px}.sw{width:28px;height:28px;min-height:28px}
+ header{overflow:hidden}header .sp{display:none}header>#conn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+ @media(max-width:430px){.brand b{display:none}#bConnect,#bMore{padding:0 10px}}
  #app{grid-template:"top" auto "tools" auto "stage" 1fr "bot" auto/1fr}
  #tools{flex-direction:row;overflow-x:auto;padding:6px 8px}
  #tools button{width:46px;height:44px;flex:none}
@@ -164,20 +174,20 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
 <body>
 <div id="app">
 <header>
-  <div class="brand"><i></i>Pizarra</div>
+  <div class="brand"><i></i><b>Pizarra</b></div>
   <span id="conn" class="chip">Iniciando…</span>
   <div class="sp"></div>
-  <button id="bImport" title="Importar imágenes o PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span class="lbl">Importar</span></button>
-  <button id="bPages" title="Páginas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="lbl">Páginas</span></button>
-  <button id="bBg" title="Fondo de la página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span class="lbl">Fondo</span></button>
-  <button id="bShare" title="Compartir pantalla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M9 10l3-3 3 3M12 7v6"/></svg><span class="lbl">Compartir</span></button>
-  <button id="bPresenter" title="Vista de presentador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="11" rx="1.5"/><rect x="3" y="18" width="5" height="3" rx=".5"/><rect x="9.5" y="18" width="5" height="3" rx=".5"/><rect x="16" y="18" width="5" height="3" rx=".5"/></svg><span class="lbl">Presentador</span></button>
-  <button id="bMsg" title="Mensajes entre dispositivos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="lbl">Mensajes</span><span class="badge" id="msgBadge" hidden></span></button>
-  <button id="bSub" title="Subtítulos en vivo (voz a texto)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10.5 10a2.2 2.2 0 1 0 0 4M17 10a2.2 2.2 0 1 0 0 4"/></svg><span class="lbl">Subtítulos</span></button>
+  <button class="hm" id="bImport" title="Importar imágenes o PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg><span class="lbl">Importar</span></button>
+  <button class="hm" id="bPages" title="Páginas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span class="lbl">Páginas</span></button>
+  <button class="hm" id="bBg" title="Fondo de la página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span class="lbl">Fondo</span></button>
+  <button class="hm" id="bShare" title="Compartir pantalla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M9 10l3-3 3 3M12 7v6"/></svg><span class="lbl">Compartir</span></button>
+  <button class="hm" id="bPresenter" title="Vista de presentador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="11" rx="1.5"/><rect x="3" y="18" width="5" height="3" rx=".5"/><rect x="9.5" y="18" width="5" height="3" rx=".5"/><rect x="16" y="18" width="5" height="3" rx=".5"/></svg><span class="lbl">Presentador</span></button>
+  <button class="hm" id="bMsg" title="Mensajes entre dispositivos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="lbl">Mensajes</span><span class="badge" id="msgBadge" hidden></span></button>
+  <button class="hm" id="bSub" title="Subtítulos en vivo (voz a texto)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10.5 10a2.2 2.2 0 1 0 0 4M17 10a2.2 2.2 0 1 0 0 4"/></svg><span class="lbl">Subtítulos</span></button>
   <button id="bConnect" title="Conectar otro dispositivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="lbl">Conectar</span></button>
-  <button id="bPres" title="Modo presentación (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="1"/><path d="M12 17v4M8 21h8"/></svg><span class="lbl">Presentar</span></button>
-  <button id="bFull" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  <button id="bMore" title="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>
+  <button class="hm" id="bPres" title="Modo presentación (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="1"/><path d="M12 17v4M8 21h8"/></svg><span class="lbl">Presentar</span></button>
+  <button class="hm" id="bFull" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button id="bMore" title="Más opciones"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span class="lblm">Menú</span><span class="badge mo" id="moreBadge" hidden></span></button>
 </header>
 
 <nav id="tools">
@@ -274,6 +284,16 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
   <button id="bgAll">Aplicar a todas las páginas</button>
 </div>
 <div class="pop" id="popMore">
+  <button class="mo" data-px="bImport">Importar imagen o PDF</button>
+  <button class="mo" data-px="bPages">Páginas</button>
+  <button class="mo" data-px="bBg">Fondo de la página</button>
+  <button class="mo" data-px="bShare">Compartir pantalla</button>
+  <button class="mo" data-px="bPresenter">Vista de presentador</button>
+  <button class="mo" data-px="bMsg">Mensajes <span id="moMsg"></span></button>
+  <button class="mo" data-px="bSub">Subtítulos</button>
+  <button class="mo" data-px="bPres">Modo presentación</button>
+  <button class="mo" data-px="bFull">Pantalla completa</button>
+  <hr class="mo">
   <button id="mPng">Exportar página (PNG)</button>
   <button id="mPdf">Exportar clase completa (PDF)</button>
   <button id="mDupe">Duplicar página</button>
@@ -306,7 +326,7 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
     <p class="hint" id="cTurnSt"></p>
   </details>
   <div class="row"><button data-close>Cerrar</button></div>
-  <p class="hint" style="text-align:center;margin:10px 0 0">Versión 2026-12-02f · si algo no coincide entre equipos, recarga con Ctrl+F5</p>
+  <p class="hint" style="text-align:center;margin:10px 0 0">Versión 2026-12-02g · si algo no coincide entre equipos, recarga con Ctrl+F5</p>
 </div></div>
 
 <div class="modal" id="mdPick"><div class="card">
@@ -853,6 +873,8 @@ function pop(id,btn){const el=$(id),open=!el.classList.contains('show');$$('.pop
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.pop')&&!e.target.closest('#bBg,#bMore')&&e.target.type!=='color')$$('.pop').forEach(p=>p.classList.remove('show'))});
 $('#bBg').onclick=e=>pop('#popBg',e.currentTarget);
 $('#bMore').onclick=e=>pop('#popMore',e.currentTarget);
+$('#popMore').addEventListener('click',e=>{const b=e.target.closest('[data-px]');if(!b)return;$('#popMore').classList.remove('show');const id=b.dataset.px;if(id==='bBg'){setTimeout(()=>pop('#popBg',$('#bMore')),0);return}$('#'+id).click()});
+$('#conn').addEventListener('click',()=>{fillConnect();modal('#mdConnect')});
 const BCS=['#ffffff','#fdf8ec','#eaf2ff','#eaf7ee','#1f3b2d','#16171b','#14213d','#3a3a3c'];
 $('#bcs').innerHTML=BCS.map(c=>`<button data-bc="${c}" style="background:${c}" title="${c}"></button>`).join('');
 function penFor(bc){if(isDark(bc)&&color==='#111111')setColor('#ffffff');if(!isDark(bc)&&color==='#ffffff')setColor('#111111')}
@@ -1107,7 +1129,7 @@ function addMsg(mm,quiet){if(!mm||typeof mm.text!=='string'||!mm.text.trim()||ms
   msgs.push(x);if(msgs.length>100)msgs.shift();
   if(!quiet&&x.dev!==me){if(!$('#chatP').classList.contains('show')){unread++;toast(x.who+': '+x.text.slice(0,90),3500)}if(x.big)showBig(x)}
   renderMsgs()}
-function renderMsgs(){const b=$('#msgBadge');b.hidden=!unread;b.textContent=unread>9?'9+':unread;
+function renderMsgs(){const b=$('#msgBadge');b.hidden=!unread;b.textContent=unread>9?'9+':unread;$('#moreBadge').hidden=!unread;$('#moreBadge').textContent=b.textContent;$('#moMsg').textContent=unread?'('+unread+' sin leer)':'';
   if(!$('#chatP').classList.contains('show'))return;const box=$('#msgs');box.innerHTML='';
   if(!msgs.length){const e=document.createElement('div');e.className='empty';e.textContent='Sin mensajes. Lo que escribas aquí llega a todos los dispositivos conectados.';box.append(e)}
   for(const x of msgs){const d=document.createElement('div'),s=document.createElement('small'),p=document.createElement('p');d.className='m'+(x.dev===me?' me':'')+(x.big?' big':'');

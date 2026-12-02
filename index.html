@@ -306,7 +306,7 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
     <p class="hint" id="cTurnSt"></p>
   </details>
   <div class="row"><button data-close>Cerrar</button></div>
-  <p class="hint" style="text-align:center;margin:10px 0 0">Versión 2026-12-02d · si algo no coincide entre equipos, recarga con Ctrl+F5</p>
+  <p class="hint" style="text-align:center;margin:10px 0 0">Versión 2026-12-02e · si algo no coincide entre equipos, recarga con Ctrl+F5</p>
 </div></div>
 
 <div class="modal" id="mdPick"><div class="card">
@@ -1194,7 +1194,7 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- connection (PeerJS / WebRTC) ---------- */
 let peer=null,isHost=true,conns=[],hostConn=null,code=null,tries=0,retryT=0;
-const STUNS=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:global.stun.twilio.com:3478'}];
+const STUNS=[{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:global.stun.twilio.com:3478'}];
 let PCFG={config:{iceServers:STUNS}},turnOk=false;
 const TURNRE=/^https:\/\/[a-z0-9-]+\.metered\.live\/api\/v1\/turn\/credentials\?apiKey=[A-Za-z0-9_-]+$/;
 (()=>{const m=location.hash.match(/[#&]t=([^&]+)/);if(!m)return;try{const u=decodeURIComponent(m[1]);if(TURNRE.test(u))store.set('pz-turn',u)}catch{}history.replaceState(null,'',location.pathname+location.search)})();

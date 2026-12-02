@@ -288,12 +288,16 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
     <div class="link" id="cLink"></div>
     <div class="row"><button id="cCopy">Copiar enlace</button></div>
     <p class="hint" id="cCount"></p>
+    <p style="margin:14px 0 4px"><b>Código fijo</b> · elige uno fácil de recordar (4 a 8 letras o números) para que no cambie entre clases.</p>
+    <div class="row" style="margin-top:0"><input type="text" id="cFix" placeholder="Ej. PROF3D" maxlength="8" autocomplete="off" style="flex:2;text-transform:uppercase"><button id="cFixB" style="flex:1">Usar este código</button></div>
   </div>
   <div id="cRemote" hidden><p id="cRemoteTxt"></p><div class="row"><button id="cLeave">Desconectar y volver a mi pizarra</button></div></div>
   <hr style="border:0;border-top:1px solid var(--g3);margin:16px 0">
   <p>¿Quieres controlar <b>otra</b> pizarra desde este dispositivo?</p>
+  <p class="hint" id="cLast" hidden></p>
   <div class="row"><input type="text" id="cJoin" placeholder="Código (ej. K7M2P)" maxlength="8" autocomplete="off" style="flex:2;text-transform:uppercase"><button id="cJoinB" style="flex:1">Unirme</button></div>
   <div class="row"><button data-close>Cerrar</button></div>
+  <p class="hint" style="text-align:center;margin:10px 0 0">Versión 2026-12-02b · si algo no coincide entre equipos, recarga con Ctrl+F5</p>
 </div></div>
 
 <div class="modal" id="mdPick"><div class="card">
@@ -1158,18 +1162,20 @@ function startHost(){
   });
   peer.on('disconnected',()=>{const live=conns.some(c=>c.open);status(live?`Código ${code} · reconectando enlace…`:'Reconectando…',live);setTimeout(()=>{try{if(!peer.destroyed&&peer.disconnected)peer.reconnect()}catch{}},1500)});
   peer.on('error',e=>{
-    if(e.type==='unavailable-id'){peer.destroy();if(++tries<14){status('Recuperando código '+code+'…');setTimeout(startHost,5000)}else{tries=0;code=genCode();startHost()}}
+    if(e.type==='unavailable-id'){peer.destroy();if(++tries<14){status('Recuperando código '+code+'…');setTimeout(startHost,5000)}else if(store.get('pz-fixed',false)){tries=0;status('Código '+code+' en uso');toast('El código '+code+' está en uso en otro lugar. Cierra otras pestañas de la pizarra o elige otro código en Conectar.',7000)}else{tries=0;code=genCode();startHost()}}
     else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){const live=conns.some(c=>c.open);status(live?`Código ${code} · reconectando enlace…`:'Reconectando…',live);clearTimeout(retryT);
       retryT=setTimeout(()=>{if(peer.destroyed){conns=[];startHost()}else if(peer.disconnected){try{peer.reconnect()}catch{}}},4000)}
   });
 }
 let jtries=0,jT=0;
 function wire(c){const hc=hostConn;
-  hc.on('open',()=>{if(hc!==hostConn)return;jtries=0;status('Controlando '+c,true);toast('Conectado a la pizarra '+c);fillConnect()});
+  hc.on('open',()=>{if(hc!==hostConn)return;jtries=0;store.set('pz-last',c);status('Controlando '+c,true);toast('Conectado a la pizarra '+c);fillConnect()});
   hc.on('data',d=>onData(d,hc));
   hc.on('close',()=>{if(hc!==hostConn)return;status('Reconectando con '+c+'…');if(!isHost)setTimeout(()=>{if(!isHost&&code===c&&(!hostConn||!hostConn.open))joinHost(c)},3000)})}
+function askCode(c){fillConnect();$('#cRemoteTxt').textContent='No se encuentra la pizarra '+c+'. Mira el código que muestra la pizarra ahora (arriba a la izquierda o en Conectar) y escríbelo abajo.';modal('#mdConnect');setTimeout(()=>{const i=$('#cJoin');i.value='';i.focus()},50)}
 function joinHost(c){
   c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Código no válido');return}
+  if(c!==code)jtries=0;
   try{peer&&peer.destroy()}catch{};conns=[];isHost=false;code=c;status('Conectando a '+c+'…');
   peer=new Peer(PCFG);
   peer.on('call',onCall);
@@ -1177,7 +1183,7 @@ function joinHost(c){
   peer.on('open',()=>{
     hostConn=peer.connect(PFX+c,{reliable:true});wire(c);
   });
-  peer.on('error',e=>{if(e.type==='peer-unavailable'){status('Buscando pizarra '+c+'…');if(++jtries===1)toast('Buscando la pizarra '+c+'. Revisa que esté abierta; se reintenta solo.',4000);clearTimeout(jT);jT=setTimeout(()=>{if(!isHost&&code===c&&!(hostConn&&hostConn.open)){try{hostConn&&hostConn.close()}catch{}hostConn=peer.connect(PFX+c,{reliable:true});wire(c)}},5000)}
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){status('Buscando pizarra '+c+'…');if(++jtries===1)toast('Buscando la pizarra '+c+'. Revisa que esté abierta; se reintenta solo.',4000);if(jtries===4)askCode(c);clearTimeout(jT);jT=setTimeout(()=>{if(!isHost&&code===c&&!(hostConn&&hostConn.open)){try{hostConn&&hostConn.close()}catch{}hostConn=peer.connect(PFX+c,{reliable:true});wire(c)}},5000)}
     else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){if(!(hostConn&&hostConn.open)){status('Reconectando…');setTimeout(()=>{if(!isHost&&!(hostConn&&hostConn.open))joinHost(c)},5000)}}});
 }
 function leaveHost(){isHost=true;try{hostConn&&hostConn.close();peer&&peer.destroy()}catch{};hostConn=null;code=null;S=store.get('pz-state',null)||{pages:[newPage()],cur:0};history.replaceState(null,'',location.pathname);draw();startHost();fillConnect()}
@@ -1185,16 +1191,31 @@ let qrObj=null;
 function fillConnect(){
   $('#cHost').hidden=!isHost;$('#cRemote').hidden=isHost;
   if(isHost&&code){$('#cCode').textContent=code;$('#cLink').textContent=joinUrl();const q=$('#qr');q.innerHTML='';if(window.QRCode)qrObj=new QRCode(q,{text:joinUrl(),width:200,height:200,correctLevel:QRCode.CorrectLevel.M});hostStatus()}
-  if(!isHost)$('#cRemoteTxt').textContent='Este dispositivo está controlando la pizarra '+code+'. Todo lo que hagas aquí aparece allá.';
+  const last=store.get('pz-last',null);$('#cLast').hidden=!last||(!isHost&&last===code);if(last)$('#cLast').textContent='Último código usado en este dispositivo: '+last;
+  $('#cFix').value=isHost&&store.get('pz-fixed',false)?code:'';
+  if(!isHost&&jtries<4)$('#cRemoteTxt').textContent='Este dispositivo está controlando la pizarra '+code+'. Todo lo que hagas aquí aparece allá.';
 }
 $('#bConnect').onclick=()=>{fillConnect();modal('#mdConnect')};
+$('#cFix').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#cFixB').click()});
+$('#cFixB').onclick=()=>{const v=$('#cFix').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length<4||v.length>8){toast('El código debe tener de 4 a 8 letras o números.');return}
+  if(v===code&&store.get('pz-fixed',false)){toast('Ya usas el código '+v);return}
+  store.set('pz-fixed',true);store.set('pz-code',v);code=v;tries=0;try{peer&&peer.destroy()}catch{};conns=[];status('Activando código '+v+'…');setTimeout(startHost,800);setTimeout(fillConnect,1500);toast('Código cambiado a '+v+'. Vuelve a conectar los otros dispositivos con este código.',5000)};
 $('#cCopy').onclick=async()=>{try{await navigator.clipboard.writeText(joinUrl());toast('Enlace copiado')}catch{toast(joinUrl(),5000)}};
 $('#cJoinB').onclick=()=>{const v=$('#cJoin').value;modal('#mdConnect',false);joinHost(v)};
 $('#cJoin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#cJoinB').click()});
 $('#cLeave').onclick=()=>{modal('#mdConnect',false);leaveHost()};
 
 const qc=new URLSearchParams(location.search).get('c');
-function boot(){if(qc)joinHost(qc);else startHost()}
+let bc=null;try{bc=new BroadcastChannel('pizarra-host')}catch{}
+let otherTab=false;
+if(bc)bc.onmessage=e=>{const d=e.data||{};if(d.t==='who'&&isHost&&peer&&!peer.destroyed)bc.postMessage({t:'here'});
+  if(d.t==='here')otherTab=true;
+  if(d.t==='yield'&&isHost){try{peer&&peer.destroy()}catch{};conns=[];peer=null;status('Pizarra activa en otra pestaña');toast('La pizarra se abrió en otra pestaña; esta quedó inactiva.',6000)}};
+function boot(){if(qc){joinHost(qc);return}
+  if(!bc){startHost();return}
+  bc.postMessage({t:'who'});setTimeout(()=>{if(!otherTab){startHost();return}
+    status('Abierta en otra pestaña');toast('La pizarra ya está abierta en otra pestaña de este navegador. Usaremos esta y la otra quedará inactiva.',6000);
+    bc.postMessage({t:'yield'});setTimeout(startHost,2500)},500)}
 if(window.Peer)boot();else window.addEventListener('load',boot);
 document.fonts&&document.fonts.ready.then(draw);
 fit();

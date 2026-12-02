@@ -291,6 +291,7 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
     <div class="link" id="cLink"></div>
     <div class="row"><button id="cCopy">Copiar enlace</button></div>
     <p class="hint" id="cCount"></p>
+    <p id="cWarn" hidden style="color:#ffb37a;margin:6px 0"></p>
     <p style="margin:14px 0 4px"><b>Código fijo</b> · elige uno fácil de recordar (4 a 8 letras o números) para que no cambie entre clases.</p>
     <div class="row" style="margin-top:0"><input type="text" id="cFix" placeholder="Ej. PROF3D" maxlength="8" autocomplete="off" style="flex:2;text-transform:uppercase"><button id="cFixB" style="flex:1">Usar este código</button></div>
   </div>
@@ -300,7 +301,7 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
   <p class="hint" id="cLast" hidden></p>
   <div class="row"><input type="text" id="cJoin" placeholder="Código (ej. K7M2P)" maxlength="8" autocomplete="off" style="flex:2;text-transform:uppercase"><button id="cJoinB" style="flex:1">Unirme</button></div>
   <div class="row"><button data-close>Cerrar</button></div>
-  <p class="hint" style="text-align:center;margin:10px 0 0">Versión 2026-12-02b · si algo no coincide entre equipos, recarga con Ctrl+F5</p>
+  <p class="hint" style="text-align:center;margin:10px 0 0">Versión 2026-12-02c · si algo no coincide entre equipos, recarga con Ctrl+F5</p>
 </div></div>
 
 <div class="modal" id="mdPick"><div class="card">
@@ -1199,10 +1200,14 @@ function transmit(m,except){
 function onData(m,c){if(!m||typeof m!=='object'||typeof m.t!=='string')return;if(m.t==='full'&&isHost)return;apply(m);if(isHost&&m.t!=='full')transmit(m,c)}
 const snapshot=()=>({S,G,V,msgs,subs:subLines,lops:LOPS,scrS:{on:!!scr||scrWait,who:scrWho,view:sview},names,timer:{show:T.show,mode:T.mode,ms:tval(),run:T.run},cover:CV});
 const joinUrl=()=>location.origin+location.pathname+'?c='+code;
-function hostStatus(){const n=conns.filter(c=>c.open).length;status(n?`Código ${code} · ${n} conectado${n>1?'s':''}`:`Código ${code}`,n>0);$('#cCount').textContent=n?`${n} dispositivo${n>1?'s':''} conectado${n>1?'s':''}.`:'Ningún dispositivo conectado todavía.'}
+function hostStatus(){const ready=!!(peer&&peer.open);const w=$('#cWarn');w.hidden=ready;if(!ready)w.textContent='Esta pizarra todavía no está registrada en el servidor de enlace, por eso los dispositivos no la encuentran. Espera unos segundos; si no cambia, revisa el internet de esta computadora y recarga con Ctrl+F5.';
+  if(!ready&&isHost){status('Código '+code+' · conectando…');$('#cCount').textContent='';return}
+  const n=conns.filter(c=>c.open).length;status(n?`Código ${code} · ${n} conectado${n>1?'s':''}`:`Código ${code} · lista`,n>0);$('#cCount').textContent=n?`${n} dispositivo${n>1?'s':''} conectado${n>1?'s':''}.`:'Ningún dispositivo conectado todavía.'}
+let hostAt=0,yielded=false;
 function startHost(){
   if(!window.Peer){status('Sin conexión remota');return}
-  isHost=true;code=code||store.get('pz-code',null)||genCode();
+  if(peer&&!peer.destroyed&&isHost){try{peer.destroy()}catch{}}
+  isHost=true;yielded=false;hostAt=Date.now();code=code||store.get('pz-code',null)||genCode();status('Código '+code+' · conectando…');
   peer=new Peer(PFX+code,PCFG);
   peer.on('open',()=>{tries=0;store.set('pz-code',code);hostStatus();fillConnect()});
   peer.on('call',onCall);
@@ -1260,12 +1265,18 @@ $('#cJoinB').onclick=()=>{const v=$('#cJoin').value;modal('#mdConnect',false);jo
 $('#cJoin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#cJoinB').click()});
 $('#cLeave').onclick=()=>{modal('#mdConnect',false);leaveHost()};
 
+setInterval(()=>{if(!isHost||yielded||!window.Peer||!code)return;
+  if(!peer||peer.destroyed){if(Date.now()-hostAt>20000)startHost();return}
+  if(peer.open){return}
+  if(peer.disconnected){try{peer.reconnect()}catch{}}
+  if(Date.now()-hostAt>25000&&!peer.open&&!conns.some(c=>c.open))startHost()},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&isHost&&!yielded&&peer&&!peer.destroyed&&peer.disconnected){try{peer.reconnect()}catch{}}});
 const qc=new URLSearchParams(location.search).get('c');
 let bc=null;try{bc=new BroadcastChannel('pizarra-host')}catch{}
 let otherTab=false;
 if(bc)bc.onmessage=e=>{const d=e.data||{};if(d.t==='who'&&isHost&&peer&&!peer.destroyed)bc.postMessage({t:'here'});
   if(d.t==='here')otherTab=true;
-  if(d.t==='yield'&&isHost){try{peer&&peer.destroy()}catch{};conns=[];peer=null;status('Pizarra activa en otra pestaña');toast('La pizarra se abrió en otra pestaña; esta quedó inactiva.',6000)}};
+  if(d.t==='yield'&&isHost){yielded=true;try{peer&&peer.destroy()}catch{};conns=[];peer=null;status('Pizarra activa en otra pestaña');toast('La pizarra se abrió en otra pestaña; esta quedó inactiva.',6000)}};
 function boot(){if(qc){joinHost(qc);return}
   if(!bc){startHost();return}
   bc.postMessage({t:'who'});setTimeout(()=>{if(!otherTab){startHost();return}

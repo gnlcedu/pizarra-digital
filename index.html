@@ -1168,8 +1168,11 @@ function startHost(){
   });
 }
 let jtries=0,jT=0;
-function wire(c){const hc=hostConn;
-  hc.on('open',()=>{if(hc!==hostConn)return;jtries=0;store.set('pz-last',c);status('Controlando '+c,true);toast('Conectado a la pizarra '+c);fillConnect()});
+function failTry(c){if(isHost||code!==c||(hostConn&&hostConn.open))return;jtries++;status('Buscando pizarra '+c+'…');
+  if(jtries===1)toast('Buscando la pizarra '+c+'. Revisa que esté abierta; se reintenta solo.',4000);if(jtries===3)askCode(c);
+  try{hostConn&&hostConn.close()}catch{}if(peer&&peer.open){hostConn=peer.connect(PFX+c,{reliable:true});wire(c)}else joinHost(c)}
+function wire(c){const hc=hostConn;const to=setTimeout(()=>{if(hc===hostConn&&!hc.open)failTry(c)},8000);
+  hc.on('open',()=>{clearTimeout(to);if(hc!==hostConn)return;jtries=0;store.set('pz-last',c);status('Controlando '+c,true);toast('Conectado a la pizarra '+c);fillConnect()});
   hc.on('data',d=>onData(d,hc));
   hc.on('close',()=>{if(hc!==hostConn)return;status('Reconectando con '+c+'…');if(!isHost)setTimeout(()=>{if(!isHost&&code===c&&(!hostConn||!hostConn.open))joinHost(c)},3000)})}
 function askCode(c){fillConnect();$('#cRemoteTxt').textContent='No se encuentra la pizarra '+c+'. Mira el código que muestra la pizarra ahora (arriba a la izquierda o en Conectar) y escríbelo abajo.';modal('#mdConnect');setTimeout(()=>{const i=$('#cJoin');i.value='';i.focus()},50)}
@@ -1177,13 +1180,13 @@ function joinHost(c){
   c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Código no válido');return}
   if(c!==code)jtries=0;
   try{peer&&peer.destroy()}catch{};conns=[];isHost=false;code=c;status('Conectando a '+c+'…');
-  peer=new Peer(PCFG);
+  peer=new Peer(PCFG);const pp=peer;setTimeout(()=>{if(peer===pp&&!pp.open&&!isHost&&code===c)failTry(c)},12000);
   peer.on('call',onCall);
   peer.on('disconnected',()=>{setTimeout(()=>{try{if(!peer.destroyed&&peer.disconnected)peer.reconnect()}catch{}},2000)});
   peer.on('open',()=>{
     hostConn=peer.connect(PFX+c,{reliable:true});wire(c);
   });
-  peer.on('error',e=>{if(e.type==='peer-unavailable'){status('Buscando pizarra '+c+'…');if(++jtries===1)toast('Buscando la pizarra '+c+'. Revisa que esté abierta; se reintenta solo.',4000);if(jtries===4)askCode(c);clearTimeout(jT);jT=setTimeout(()=>{if(!isHost&&code===c&&!(hostConn&&hostConn.open)){try{hostConn&&hostConn.close()}catch{}hostConn=peer.connect(PFX+c,{reliable:true});wire(c)}},5000)}
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){status('Buscando pizarra '+c+'…');clearTimeout(jT);jT=setTimeout(()=>failTry(c),3000)}
     else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){if(!(hostConn&&hostConn.open)){status('Reconectando…');setTimeout(()=>{if(!isHost&&!(hostConn&&hostConn.open))joinHost(c)},5000)}}});
 }
 function leaveHost(){isHost=true;try{hostConn&&hostConn.close();peer&&peer.destroy()}catch{};hostConn=null;code=null;S=store.get('pz-state',null)||{pages:[newPage()],cur:0};history.replaceState(null,'',location.pathname);draw();startHost();fillConnect()}
@@ -1193,7 +1196,7 @@ function fillConnect(){
   if(isHost&&code){$('#cCode').textContent=code;$('#cLink').textContent=joinUrl();const q=$('#qr');q.innerHTML='';if(window.QRCode)qrObj=new QRCode(q,{text:joinUrl(),width:200,height:200,correctLevel:QRCode.CorrectLevel.M});hostStatus()}
   const last=store.get('pz-last',null);$('#cLast').hidden=!last||(!isHost&&last===code);if(last)$('#cLast').textContent='Último código usado en este dispositivo: '+last;
   $('#cFix').value=isHost&&store.get('pz-fixed',false)?code:'';
-  if(!isHost&&jtries<4)$('#cRemoteTxt').textContent='Este dispositivo está controlando la pizarra '+code+'. Todo lo que hagas aquí aparece allá.';
+  if(!isHost&&jtries<3)$('#cRemoteTxt').textContent='Este dispositivo está controlando la pizarra '+code+'. Todo lo que hagas aquí aparece allá.';
 }
 $('#bConnect').onclick=()=>{fillConnect();modal('#mdConnect')};
 $('#cFix').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#cFixB').click()});

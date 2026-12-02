@@ -300,8 +300,13 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
   <p>¿Quieres controlar <b>otra</b> pizarra desde este dispositivo?</p>
   <p class="hint" id="cLast" hidden></p>
   <div class="row"><input type="text" id="cJoin" placeholder="Código (ej. K7M2P)" maxlength="8" autocomplete="off" style="flex:2;text-transform:uppercase"><button id="cJoinB" style="flex:1">Unirme</button></div>
+  <details id="cTurnBox" style="margin-top:12px"><summary style="cursor:pointer;color:var(--mu);padding:6px 0">Conexión entre redes distintas (servidor TURN)</summary>
+    <p class="hint">Si los equipos no se conectan aunque la pizarra diga "lista", la red bloquea la conexión directa. Crea una cuenta gratis en metered.ca (Open Relay), copia la dirección de credenciales TURN y pégala aquí. Se agrega al QR para que los demás equipos la reciban.</p>
+    <div class="row" style="margin-top:0"><input type="text" id="cTurn" placeholder="https://tuapp.metered.live/api/v1/turn/credentials?apiKey=…" autocomplete="off" spellcheck="false" style="flex:3"><button id="cTurnB" style="flex:1">Guardar y probar</button></div>
+    <p class="hint" id="cTurnSt"></p>
+  </details>
   <div class="row"><button data-close>Cerrar</button></div>
-  <p class="hint" style="text-align:center;margin:10px 0 0">Versión 2026-12-02c · si algo no coincide entre equipos, recarga con Ctrl+F5</p>
+  <p class="hint" style="text-align:center;margin:10px 0 0">Versión 2026-12-02d · si algo no coincide entre equipos, recarga con Ctrl+F5</p>
 </div></div>
 
 <div class="modal" id="mdPick"><div class="card">
@@ -1189,7 +1194,14 @@ document.addEventListener('keydown',e=>{
 
 /* ---------- connection (PeerJS / WebRTC) ---------- */
 let peer=null,isHost=true,conns=[],hostConn=null,code=null,tries=0,retryT=0;
-const PCFG={config:{iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:global.stun.twilio.com:3478'}]}};
+const STUNS=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:global.stun.twilio.com:3478'}];
+let PCFG={config:{iceServers:STUNS}},turnOk=false;
+const TURNRE=/^https:\/\/[a-z0-9-]+\.metered\.live\/api\/v1\/turn\/credentials\?apiKey=[A-Za-z0-9_-]+$/;
+(()=>{const m=location.hash.match(/[#&]t=([^&]+)/);if(!m)return;try{const u=decodeURIComponent(m[1]);if(TURNRE.test(u))store.set('pz-turn',u)}catch{}history.replaceState(null,'',location.pathname+location.search)})();
+async function fetchTurn(u){const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);try{const r=await fetch(u,{signal:ctl.signal});const j=await r.json();return Array.isArray(j)&&j.length?j:null}catch{return null}finally{clearTimeout(t)}}
+async function loadTurn(){const u=store.get('pz-turn','');turnOk=false;PCFG={config:{iceServers:STUNS}};if(!u||!TURNRE.test(u))return;const j=await fetchTurn(u);if(j){PCFG={config:{iceServers:STUNS.concat(j)}};turnOk=true}}
+async function probeRelay(ice){try{const pc=new RTCPeerConnection({iceServers:ice,iceTransportPolicy:'relay'});pc.createDataChannel('p');let n=0;pc.onicecandidate=e=>{if(e.candidate&&e.candidate.type==='relay')n++};
+  await pc.setLocalDescription(await pc.createOffer());await new Promise(r=>setTimeout(r,5000));pc.close();return n}catch{return 0}}
 const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const genCode=()=>Array.from({length:5},()=>ALPH[Math.floor(Math.random()*ALPH.length)]).join('');
 function status(t,ok){const c=$('#conn');c.textContent=t;c.classList.toggle('ok',!!ok)}
@@ -1199,7 +1211,7 @@ function transmit(m,except){
 }
 function onData(m,c){if(!m||typeof m!=='object'||typeof m.t!=='string')return;if(m.t==='full'&&isHost)return;apply(m);if(isHost&&m.t!=='full')transmit(m,c)}
 const snapshot=()=>({S,G,V,msgs,subs:subLines,lops:LOPS,scrS:{on:!!scr||scrWait,who:scrWho,view:sview},names,timer:{show:T.show,mode:T.mode,ms:tval(),run:T.run},cover:CV});
-const joinUrl=()=>location.origin+location.pathname+'?c='+code;
+const joinUrl=()=>{const t=store.get('pz-turn','');return location.origin+location.pathname+'?c='+code+(t&&TURNRE.test(t)?'#t='+encodeURIComponent(t):'')};
 function hostStatus(){const ready=!!(peer&&peer.open);const w=$('#cWarn');w.hidden=ready;if(!ready)w.textContent='Esta pizarra todavía no está registrada en el servidor de enlace, por eso los dispositivos no la encuentran. Espera unos segundos; si no cambia, revisa el internet de esta computadora y recarga con Ctrl+F5.';
   if(!ready&&isHost){status('Código '+code+' · conectando…');$('#cCount').textContent='';return}
   const n=conns.filter(c=>c.open).length;status(n?`Código ${code} · ${n} conectado${n>1?'s':''}`:`Código ${code} · lista`,n>0);$('#cCount').textContent=n?`${n} dispositivo${n>1?'s':''} conectado${n>1?'s':''}.`:'Ningún dispositivo conectado todavía.'}
@@ -1225,14 +1237,15 @@ function startHost(){
   });
 }
 let jtries=0,jT=0;
-function failTry(c){if(isHost||code!==c||(hostConn&&hostConn.open))return;jtries++;status('Buscando pizarra '+c+'…');
-  if(jtries===1)toast('Buscando la pizarra '+c+'. Revisa que esté abierta; se reintenta solo.',4000);if(jtries===3)askCode(c);
+function failTry(c,why){if(isHost||code!==c||(hostConn&&hostConn.open))return;jtries++;status('Buscando pizarra '+c+'…');
+  if(jtries===1)toast('Buscando la pizarra '+c+'. Revisa que esté abierta; se reintenta solo.',4000);if(jtries===3)askCode(c,why);
   try{hostConn&&hostConn.close()}catch{}if(peer&&peer.open){hostConn=peer.connect(PFX+c,{reliable:true});wire(c)}else joinHost(c)}
-function wire(c){const hc=hostConn;const to=setTimeout(()=>{if(hc===hostConn&&!hc.open)failTry(c)},8000);
+function wire(c){const hc=hostConn;const to=setTimeout(()=>{if(hc===hostConn&&!hc.open)failTry(c,'net')},8000);
   hc.on('open',()=>{clearTimeout(to);if(hc!==hostConn)return;jtries=0;store.set('pz-last',c);status('Controlando '+c,true);toast('Conectado a la pizarra '+c);fillConnect()});
   hc.on('data',d=>onData(d,hc));
   hc.on('close',()=>{if(hc!==hostConn)return;status('Reconectando con '+c+'…');if(!isHost)setTimeout(()=>{if(!isHost&&code===c&&(!hostConn||!hostConn.open))joinHost(c)},3000)})}
-function askCode(c){fillConnect();$('#cRemoteTxt').textContent='No se encuentra la pizarra '+c+'. Mira el código que muestra la pizarra ahora (arriba a la izquierda o en Conectar) y escríbelo abajo.';modal('#mdConnect');setTimeout(()=>{const i=$('#cJoin');i.value='';i.focus()},50)}
+function askCode(c,why){fillConnect();const net=why==='net';$('#cRemoteTxt').textContent=net?'La pizarra '+c+' está en línea, pero la red bloquea la conexión directa entre los equipos'+(turnOk?' incluso con el servidor TURN.':'. Configura el servidor TURN en "Conexión entre redes distintas" (abajo) o conecta ambos equipos a la misma red.'):'No se encuentra la pizarra '+c+'. Mira el código que muestra la pizarra ahora (arriba a la izquierda o en Conectar) y escríbelo abajo.';
+  if(net&&!turnOk)$('#cTurnBox').open=true;modal('#mdConnect');setTimeout(()=>{const i=$('#cJoin');i.value='';i.focus()},50)}
 function joinHost(c){
   c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Código no válido');return}
   if(c!==code)jtries=0;
@@ -1243,12 +1256,12 @@ function joinHost(c){
   peer.on('open',()=>{
     hostConn=peer.connect(PFX+c,{reliable:true});wire(c);
   });
-  peer.on('error',e=>{if(e.type==='peer-unavailable'){status('Buscando pizarra '+c+'…');clearTimeout(jT);jT=setTimeout(()=>failTry(c),3000)}
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){status('Buscando pizarra '+c+'…');clearTimeout(jT);jT=setTimeout(()=>failTry(c,'missing'),3000)}
     else if(e.type==='network'||e.type==='server-error'||e.type==='socket-error'||e.type==='socket-closed'){if(!(hostConn&&hostConn.open)){status('Reconectando…');setTimeout(()=>{if(!isHost&&!(hostConn&&hostConn.open))joinHost(c)},5000)}}});
 }
 function leaveHost(){isHost=true;try{hostConn&&hostConn.close();peer&&peer.destroy()}catch{};hostConn=null;code=null;S=store.get('pz-state',null)||{pages:[newPage()],cur:0};history.replaceState(null,'',location.pathname);draw();startHost();fillConnect()}
 let qrObj=null;
-function fillConnect(){
+function fillConnect(){turnStatus();
   $('#cHost').hidden=!isHost;$('#cRemote').hidden=isHost;
   if(isHost&&code){$('#cCode').textContent=code;$('#cLink').textContent=joinUrl();const q=$('#qr');q.innerHTML='';if(window.QRCode)qrObj=new QRCode(q,{text:joinUrl(),width:200,height:200,correctLevel:QRCode.CorrectLevel.M});hostStatus()}
   const last=store.get('pz-last',null);$('#cLast').hidden=!last||(!isHost&&last===code);if(last)$('#cLast').textContent='Último código usado en este dispositivo: '+last;
@@ -1256,6 +1269,15 @@ function fillConnect(){
   if(!isHost&&jtries<3)$('#cRemoteTxt').textContent='Este dispositivo está controlando la pizarra '+code+'. Todo lo que hagas aquí aparece allá.';
 }
 $('#bConnect').onclick=()=>{fillConnect();modal('#mdConnect')};
+function turnStatus(){const u=store.get('pz-turn','');$('#cTurn').value=u;$('#cTurnSt').textContent=!u?'Sin servidor TURN: solo conexión directa.':turnOk?'Servidor TURN activo en este equipo.':'Servidor TURN guardado, pero no respondió. Revisa la dirección o el internet.'}
+$('#cTurn').addEventListener('keydown',e=>e.stopPropagation());
+$('#cTurnB').onclick=async()=>{const u=$('#cTurn').value.trim();
+  if(!u){store.set('pz-turn','');await loadTurn();turnStatus();toast('Servidor TURN quitado.');return}
+  if(!TURNRE.test(u)){$('#cTurnSt').textContent='La dirección debe verse así: https://tuapp.metered.live/api/v1/turn/credentials?apiKey=…';return}
+  $('#cTurnSt').textContent='Probando…';const j=await fetchTurn(u);if(!j){$('#cTurnSt').textContent='No se pudieron obtener credenciales con esa dirección. Revisa que la clave sea correcta.';return}
+  const n=await probeRelay(j);if(!n){$('#cTurnSt').textContent='Se obtuvieron credenciales, pero la retransmisión no respondió desde esta red.';return}
+  store.set('pz-turn',u);await loadTurn();$('#cTurnSt').textContent='Funciona: retransmisión disponible. Reconectando…';
+  if(isHost){conns=[];startHost();setTimeout(fillConnect,2500)}else if(code)joinHost(code);toast('Servidor TURN activado. Los equipos que escaneen el QR lo recibirán automáticamente.',5000)};
 $('#cFix').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')$('#cFixB').click()});
 $('#cFixB').onclick=()=>{const v=$('#cFix').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(v.length<4||v.length>8){toast('El código debe tener de 4 a 8 letras o números.');return}
   if(v===code&&store.get('pz-fixed',false)){toast('Ya usas el código '+v);return}
@@ -1282,7 +1304,8 @@ function boot(){if(qc){joinHost(qc);return}
   bc.postMessage({t:'who'});setTimeout(()=>{if(!otherTab){startHost();return}
     status('Abierta en otra pestaña');toast('La pizarra ya está abierta en otra pestaña de este navegador. Usaremos esta y la otra quedará inactiva.',6000);
     bc.postMessage({t:'yield'});setTimeout(startHost,2500)},500)}
-if(window.Peer)boot();else window.addEventListener('load',boot);
+const boot2=()=>loadTurn().then(boot);
+if(window.Peer)boot2();else window.addEventListener('load',boot2);
 document.fonts&&document.fonts.ready.then(draw);
 fit();
 }

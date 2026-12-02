@@ -43,6 +43,32 @@ footer::-webkit-scrollbar{display:none}
 .sz b{display:block;border-radius:50%;background:var(--tx)}
 #cpick{width:32px;height:32px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}
 #pg{font-weight:700;min-width:64px;text-align:center}
+.badge{background:#ff3b30;color:#fff;border-radius:99px;font-size:11px;font-weight:700;min-width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
+.panel{position:fixed;right:12px;top:64px;width:min(380px,calc(100vw - 24px));max-height:calc(100vh - 150px);background:var(--g1);border:1px solid var(--g3);border-radius:16px;z-index:13;display:none;flex-direction:column;box-shadow:0 12px 40px #000a;overflow:hidden}
+.panel.show{display:flex}#subP{right:auto;left:84px}
+.phd{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--g3)}.phd b{flex:1;font-size:16px}.phd button{min-height:32px;padding:0 10px}
+.pbody{padding:10px 12px;display:flex;flex-direction:column;gap:8px;overflow:auto}
+#msgs{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:10px 12px;min-height:140px}
+#msgs .empty{color:var(--mu);font-size:13px;text-align:center;margin:auto}
+.m{max-width:85%;background:var(--g2);border-radius:12px;padding:6px 10px;align-self:flex-start}.m.me{align-self:flex-end;background:#4a2a14}
+.m small{display:block;color:var(--mu);font-size:11px}.m p{margin:0;overflow-wrap:anywhere}.m.big{box-shadow:inset 0 0 0 1px var(--ac)}
+.qk{display:flex;gap:6px;flex-wrap:wrap}.qk button{min-height:30px;padding:0 10px;font-size:13px}
+.inrow{display:flex;gap:6px}.inrow input{flex:1;background:var(--g2);border:1px solid var(--g3);border-radius:10px;padding:8px 10px;font-size:16px;min-height:40px}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mu)}
+.nm{background:var(--g2);border:1px solid var(--g3);border-radius:8px;padding:4px 8px;font-size:13px;width:120px}
+#bigmsg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--ac);color:#111;font-weight:700;font-size:clamp(28px,5vw,64px);line-height:1.15;text-align:center;padding:28px 40px;border-radius:24px;z-index:8;display:none;max-width:86%;box-shadow:0 20px 60px #000b;cursor:pointer;overflow-wrap:anywhere}
+#bigmsg small{display:block;font-size:16px;font-weight:600;opacity:.75;margin-bottom:6px}
+#subs{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;width:min(92%,1100px);text-align:center;z-index:5;pointer-events:none;display:none;line-height:1.5}
+#subs.top{bottom:auto;top:70px}
+#subs span{background:rgba(0,0,0,.8);color:#fff;font-weight:700;padding:3px 14px;border-radius:10px;-webkit-box-decoration-break:clone;box-decoration-break:clone;font-size:var(--subfs,30px)}
+#subs span.it{color:#ffd2b3}
+.micbtn{min-height:52px;justify-content:center;font-size:16px;font-weight:700}.micbtn svg{width:24px;height:24px}
+.micbtn.rec{background:#ff3b30;color:#fff}
+#subStatus{font-size:13px;color:var(--mu)}
+#trans{display:flex;flex-direction:column;gap:4px;max-height:200px;min-height:60px;overflow:auto;background:var(--g0);border-radius:10px;padding:8px;font-size:14px}
+#trans small{color:var(--mu);margin-right:6px;font-variant-numeric:tabular-nums}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.seg button{min-height:32px;padding:0 12px;font-size:13px}
+@media(max-width:760px){#toast{bottom:auto;top:64px}.panel,#subP{left:8px;right:8px;width:auto;top:auto;bottom:8px;max-height:72vh}}
 #livebar{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:none;gap:6px;align-items:center;background:#1c1c1ee8;border-radius:999px;padding:6px 6px 6px 14px;z-index:6;box-shadow:0 6px 24px #0008;max-width:calc(100% - 24px)}
 #livebar.show{display:flex}#livebar button{min-height:36px;padding:0 12px;border-radius:999px}
 #liveTxt{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -119,7 +145,7 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
 #fList i{width:12px;height:12px;border-radius:50%;flex:none}#fList span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #fList button{min-height:30px;padding:0 10px;font-family:inherit;font-style:normal;font-size:13px}
 .lbl{display:none}
-@media(min-width:1100px){.lbl{display:inline}}
+@media(min-width:1500px){.lbl{display:inline}}
 @media(max-width:760px){
  #app{grid-template:"top" auto "tools" auto "stage" 1fr "bot" auto/1fr}
  #tools{flex-direction:row;overflow-x:auto;padding:6px 8px}
@@ -142,6 +168,8 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
   <button id="bBg" title="Fondo de la página"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span class="lbl">Fondo</span></button>
   <button id="bShare" title="Compartir pantalla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M9 10l3-3 3 3M12 7v6"/></svg><span class="lbl">Compartir</span></button>
   <button id="bPresenter" title="Vista de presentador"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="11" rx="1.5"/><rect x="3" y="18" width="5" height="3" rx=".5"/><rect x="9.5" y="18" width="5" height="3" rx=".5"/><rect x="16" y="18" width="5" height="3" rx=".5"/></svg><span class="lbl">Presentador</span></button>
+  <button id="bMsg" title="Mensajes entre dispositivos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="lbl">Mensajes</span><span class="badge" id="msgBadge" hidden></span></button>
+  <button id="bSub" title="Subtítulos en vivo (voz a texto)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M10.5 10a2.2 2.2 0 1 0 0 4M17 10a2.2 2.2 0 1 0 0 4"/></svg><span class="lbl">Subtítulos</span></button>
   <button id="bConnect" title="Conectar otro dispositivo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span class="lbl">Conectar</span></button>
   <button id="bPres" title="Modo presentación (P)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="1"/><path d="M12 17v4M8 21h8"/></svg><span class="lbl">Presentar</span></button>
   <button id="bFull" title="Pantalla completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -184,6 +212,8 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
     <div class="row" id="tPre"><button data-tp="1">1 min</button><button data-tp="3">3</button><button data-tp="5">5</button><button data-tp="10">10</button><button data-tp="+">+1</button></div>
     <div class="row"><button id="tPlay">Iniciar</button><button id="tReset">Reiniciar</button><button id="tClose" title="Cerrar">✕</button></div>
   </div>
+  <div id="subs"></div>
+  <div id="bigmsg"></div>
   <div id="livebar"><span class="dot"></span><span id="liveTxt">En vivo</span><button id="lvFreeze" title="Guardar la imagen actual como página para anotarla">Congelar</button><button id="lvGo">Ver en vivo</button><button id="lvStop">Detener</button></div>
   <div id="fpanel">
     <div class="fhead"><b>Graficar función</b><button id="fClose" title="Cerrar">✕</button></div>
@@ -281,6 +311,8 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
   <p><b>Control remoto:</b> pulsa Conectar y escanea el QR con el celular. Todo lo que dibujes, importes o cambies se ve en ambos dispositivos.</p>
   <p><b>Diapositivas:</b> exporta tu PowerPoint o Google Slides como PDF y usa Importar. Cada diapositiva será una página que puedes anotar.</p>
   <p><b>Atajos:</b> L lápiz · H resaltador · E borrador · V mover · M mano · T texto · X láser · +/− zoom · ←/→ páginas · Ctrl+Z / Ctrl+Y · Supr borra lo seleccionado · P presentar · Esc salir.</p>
+  <p><b>Mensajes:</b> envía mensajes entre los dispositivos conectados. Marca "Mostrar en grande" para que el aviso aparezca sobre la pizarra.</p>
+  <p><b>Subtítulos:</b> pulsa Subtítulos y Empezar a dictar (mejor desde el celular). Lo que dices aparece como subtítulos en la pizarra y queda una transcripción que puedes copiar o descargar.</p>
   <p><b>Compartir pantalla:</b> desde una computadora (Chrome, Edge o Firefox) pulsa Compartir y elige la ventana de PowerPoint, Word, Excel o el navegador. Se ve en vivo en la pizarra y en los dispositivos conectados, y puedes anotar encima. Congelar guarda la imagen actual como página. Los celulares pueden ver y anotar, pero no compartir su pantalla.</p>
   <p><b>Presentador:</b> en el celular abre Presentador para ver miniaturas, la siguiente página, el tiempo y botones grandes de avance.</p>
   <p><b>Zoom:</b> pellizca con dos dedos, usa Ctrl + rueda del ratón o los botones de lupa. Con zoom, desplázate con la mano (M), con dos dedos o con la rueda. 0 vuelve al 100%. El zoom se sincroniza con el control remoto.</p>
@@ -289,6 +321,30 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
   <div class="row"><button data-close>Cerrar</button></div>
 </div></div>
 
+<div class="panel" id="chatP">
+  <div class="phd"><b>Mensajes</b><input class="nm" id="myName" maxlength="20" title="Nombre de este dispositivo" placeholder="Tu nombre"><button data-pclose title="Cerrar">✕</button></div>
+  <div id="msgs"></div>
+  <div class="pbody" style="border-top:1px solid var(--g3)">
+    <div class="qk" id="qk"></div>
+    <div class="inrow"><input type="text" id="msgIn" placeholder="Escribe un mensaje…" maxlength="300" autocomplete="off"><button id="msgSend" class="on">Enviar</button></div>
+    <label class="chk"><input type="checkbox" id="msgBig"> Mostrar en grande en la pizarra</label>
+  </div>
+</div>
+<div class="panel" id="subP">
+  <div class="phd"><b>Subtítulos en vivo</b><button data-pclose title="Cerrar">✕</button></div>
+  <div class="pbody">
+    <button id="micBtn" class="micbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micTxt">Empezar a dictar</span></button>
+    <div id="subStatus"></div>
+    <div><small class="hint">Idioma de la voz</small><div class="seg" id="subLang"><button data-l="es-DO">Español</button><button data-l="en-US">Inglés</button></div></div>
+    <div><small class="hint">Tamaño</small><div class="seg" id="subSize"><button data-s="22">Mediano</button><button data-s="30">Grande</button><button data-s="42">Muy grande</button></div></div>
+    <div><small class="hint">Posición</small><div class="seg" id="subPos"><button data-p="bottom">Abajo</button><button data-p="top">Arriba</button></div></div>
+    <label class="chk"><input type="checkbox" id="subShow" checked> Mostrar subtítulos en este dispositivo</label>
+    <small class="hint">Transcripción de la clase</small>
+    <div id="trans"></div>
+    <div class="row" style="margin-top:0"><button id="trCopy">Copiar</button><button id="trDl">Descargar .txt</button><button id="trClr">Limpiar</button></div>
+    <p class="hint" style="margin:0">Funciona en Chrome o Edge (computadora o Android) y necesita internet. Para mejor calidad, dicta desde el celular cerca de tu boca; los subtítulos aparecen en la pizarra y en todos los dispositivos conectados.</p>
+  </div>
+</div>
 <div id="psheet">
   <div class="prow"><button id="psPrev" class="big" title="Anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="pinfo"><b id="psPg">1 / 1</b><span id="psTime">00:00</span></div>
@@ -484,6 +540,10 @@ function apply(m){
     case 'nav':{const i=S.pages.findIndex(x=>x.id===m.id);if(i>=0){if(i!==S.cur)V={z:1,x:0,y:0};S.cur=i;sel=null}updZ();break}
     case 'view':setView(m.V,false);return;
     case 'scr':onScr(m);return;
+    case 'msg':addMsg(m.mm);return;
+    case 'sub':subInt=String(m.text||'').slice(0,500);subRender();return;
+    case 'subf':subLine(m.l);return;
+    case 'subclr':subLines=[];subInt='';subRender();renderTrans();return;
     case 'live':live[m.from]={p:m.p,op:m.op};draw();return;
     case 'ptr':laser(m.x,m.y);return;
     case 'geo':G=geoClean(m.G);draw();return;
@@ -491,7 +551,7 @@ function apply(m){
     case 'cover':setCover(m.on,m.v);return;
     case 'pick':showPick(m.name);return;
     case 'names':names=Array.isArray(m.list)?m.list.map(String):[];pool=[];store.set('pz-names',names);return;
-    case 'full':{const st=m.state;if(!st||!Array.isArray(st.S?.pages))return;S=st.S;S.pages.forEach(norm);names=st.names||names;store.set('pz-names',names);if(st.timer)setTimer(st.timer);setCover(st.cover?.on,st.cover?.v||0);if(st.G)G=geoClean(st.G);if(st.V)setView(st.V,false);U.length=0;Rd.length=0;sel=null;break}
+    case 'full':{const st=m.state;if(!st||!Array.isArray(st.S?.pages))return;S=st.S;S.pages.forEach(norm);names=st.names||names;store.set('pz-names',names);if(st.timer)setTimer(st.timer);setCover(st.cover?.on,st.cover?.v||0);if(st.G)G=geoClean(st.G);if(st.V)setView(st.V,false);if(Array.isArray(st.msgs)){msgs=[];st.msgs.forEach(x=>addMsg(x,true))}if(Array.isArray(st.subs)){subLines=[];st.subs.forEach(subLine)}U.length=0;Rd.length=0;sel=null;break}
     default:return;
   }
   save();draw();
@@ -762,7 +822,7 @@ $('#bPres').onclick=()=>pres(true);$('#pExit').onclick=()=>pres(false);
 $('#bFull').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch{}};
 
 /* toast */
-let tt=0;function toast(m,ms=2600){const t=$('#toast');t.style.bottom=(typeof psOpen!=='undefined'&&psOpen)?($('#psheet').offsetHeight+16)+'px':'';t.textContent=m;t.style.display='block';clearTimeout(tt);if(ms)tt=setTimeout(()=>t.style.display='none',ms)}
+let tt=0;function toast(m,ms=2600){const t=$('#toast');t.style.bottom=(innerWidth>760&&typeof psOpen!=='undefined'&&psOpen)?($('#psheet').offsetHeight+16)+'px':'';t.textContent=m;t.style.display='block';clearTimeout(tt);if(ms)tt=setTimeout(()=>t.style.display='none',ms)}
 
 /* ---------- pages panel ---------- */
 $('#bPages').onclick=()=>{renderPages();modal('#mdPages')};
@@ -931,6 +991,81 @@ $('#bPresenter').onclick=()=>presenter(!psOpen);$('#psClose').onclick=()=>presen
 $('#psPrev').onclick=()=>go(S.cur-1);$('#psNext').onclick=()=>go(S.cur+1);
 $('#psTime').onclick=()=>{psT0=Date.now();$('#psTime').textContent='00:00'};
 
+/* ---------- messages ---------- */
+let myName=store.get('pz-name',''),msgs=[],unread=0,bigT=0,warned=false;
+const myN=()=>(myName||(isHost?'Pizarra':'Celular')).slice(0,20);
+const hm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function addMsg(mm,quiet){if(!mm||typeof mm.text!=='string'||!mm.text.trim()||msgs.some(x=>x.id===String(mm.id)))return;
+  const x={id:String(mm.id),text:mm.text.slice(0,300),who:String(mm.who||'').slice(0,20),ts:+mm.ts||Date.now(),big:!!mm.big,dev:String(mm.dev||'')};
+  msgs.push(x);if(msgs.length>100)msgs.shift();
+  if(!quiet&&x.dev!==me){if(!$('#chatP').classList.contains('show')){unread++;toast(x.who+': '+x.text.slice(0,90),3500)}if(x.big)showBig(x)}
+  renderMsgs()}
+function renderMsgs(){const b=$('#msgBadge');b.hidden=!unread;b.textContent=unread>9?'9+':unread;
+  if(!$('#chatP').classList.contains('show'))return;const box=$('#msgs');box.innerHTML='';
+  if(!msgs.length){const e=document.createElement('div');e.className='empty';e.textContent='Sin mensajes. Lo que escribas aquí llega a todos los dispositivos conectados.';box.append(e)}
+  for(const x of msgs){const d=document.createElement('div'),s=document.createElement('small'),p=document.createElement('p');d.className='m'+(x.dev===me?' me':'')+(x.big?' big':'');
+    s.textContent=(x.dev===me?'Tú':x.who)+' · '+hm(x.ts)+(x.big?' · en grande':'');p.textContent=x.text;d.append(s,p);box.append(d)}
+  box.scrollTop=box.scrollHeight}
+function showBig(x){const el=$('#bigmsg');el.innerHTML='';const s=document.createElement('small'),t=document.createElement('div');s.textContent=x.who;t.textContent=x.text;el.append(s,t);el.style.display='block';clearTimeout(bigT);bigT=setTimeout(()=>el.style.display='none',12000)}
+$('#bigmsg').onclick=()=>{$('#bigmsg').style.display='none'};
+function sendMsg(text){text=String(text||'').trim();if(!text)return;const mm={id:uid(),text,who:myN(),ts:Date.now(),big:$('#msgBig').checked,dev:me};
+  addMsg(mm,true);if(mm.big)showBig(mm);transmit({t:'msg',mm,from:me});if(!conns.length&&!hostConn&&!warned){warned=true;toast('Conecta otro dispositivo para que reciba tus mensajes.',3500)}}
+const QK=['Silencio, por favor','Tienen 5 minutos','Copien en su cuaderno','Trabajen en parejas','Revisemos juntos','Levanten la mano para participar'];
+$('#qk').innerHTML=QK.map(q=>`<button data-q="${q}">${q}</button>`).join('');
+$('#qk').onclick=e=>{const b=e.target.closest('[data-q]');if(b)sendMsg(b.dataset.q)};
+$('#msgSend').onclick=()=>{sendMsg($('#msgIn').value);$('#msgIn').value='';$('#msgIn').focus()};
+$('#msgIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();$('#msgSend').click()}});
+$('#myName').addEventListener('keydown',e=>e.stopPropagation());
+$('#myName').addEventListener('change',()=>{myName=$('#myName').value.trim().slice(0,20);store.set('pz-name',myName)});
+function panel(id,on){const p=$(id);on=on===undefined?!p.classList.contains('show'):on;p.classList.toggle('show',on);return on}
+$('#bMsg').onclick=()=>{if(panel('#chatP')){unread=0;$('#myName').value=myN();renderMsgs();setTimeout(()=>$('#msgIn').focus(),30)}else renderMsgs()};
+$$('[data-pclose]').forEach(b=>b.onclick=()=>{b.closest('.panel').classList.remove('show');renderMsgs()});
+
+/* ---------- live subtitles ---------- */
+const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,recOn=false,subLines=[],subInt='',subHideT=0,lastSub=0;
+let SUB=Object.assign({lang:'es-DO',fs:30,pos:'bottom',show:true},store.get('pz-sub',{}));
+const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
+function subRender(){const el=$('#subs');el.classList.toggle('top',SUB.pos==='top');el.style.setProperty('--subfs',Math.round(SUB.fs*(innerWidth<700?.6:1))+'px');el.innerHTML='';
+  if(!SUB.show){el.style.display='none';return}
+  const lines=subInt?[...subLines.slice(-1).map(l=>[l.text,0]),[subInt,1]]:subLines.slice(-2).map(l=>[l.text,0]);
+  lines.forEach(([t,i],n)=>{const s=document.createElement('span');s.textContent=t;if(i)s.className='it';el.append(s);if(n<lines.length-1)el.append(document.createElement('br'))});
+  el.style.display=lines.length?'block':'none';clearTimeout(subHideT);subHideT=setTimeout(()=>{if(!subInt)el.style.display='none'},9000)}
+function subLine(l){if(!l||typeof l.text!=='string'||!l.text.trim()||subLines.some(x=>x.id===String(l.id)))return;
+  subLines.push({id:String(l.id),text:cap(l.text.trim().slice(0,500)),ts:+l.ts||Date.now(),who:String(l.who||'').slice(0,20)});if(subLines.length>600)subLines.shift();
+  subInt='';subRender();renderTrans()}
+function renderTrans(){if(!$('#subP').classList.contains('show'))return;const box=$('#trans');box.innerHTML='';
+  if(!subLines.length){const e=document.createElement('div');e.className='hint';e.textContent='Aquí aparecerá lo que se dicte.';box.append(e)}
+  for(const l of subLines){const d=document.createElement('div'),s=document.createElement('small');s.textContent=hm(l.ts);d.append(s,document.createTextNode(l.text));box.append(d)}
+  box.scrollTop=box.scrollHeight}
+function updMic(){$('#micBtn').classList.toggle('rec',recOn);$('#micTxt').textContent=recOn?'Detener dictado':'Empezar a dictar';$('#bSub').classList.toggle('on',recOn);
+  $('#subStatus').textContent=!SRec?'Este navegador no permite el dictado por voz. Usa Chrome o Edge en una computadora o en Android.':recOn?'Escuchando… habla con normalidad.':'Los subtítulos se envían a todos los dispositivos conectados.';
+  $$('#subLang button').forEach(b=>b.classList.toggle('on',b.dataset.l===SUB.lang));$$('#subSize button').forEach(b=>b.classList.toggle('on',+b.dataset.s===SUB.fs));
+  $$('#subPos button').forEach(b=>b.classList.toggle('on',b.dataset.p===SUB.pos));$('#subShow').checked=SUB.show}
+function micStart(){
+  if(!SRec){toast('Este navegador no permite el dictado por voz. Usa Chrome o Edge.',5000);updMic();return}
+  rec=new SRec();rec.lang=SUB.lang;rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i],t=(r[0]&&r[0].transcript||'').trim();if(!t)continue;
+      if(r.isFinal){const l={id:uid(),text:t,ts:Date.now(),who:myN()};subLine(l);transmit({t:'subf',l,from:me})}else it+=(it?' ':'')+t}
+    subInt=it;subRender();const n=performance.now();if(n-lastSub>150||!it){lastSub=n;transmit({t:'sub',text:it,from:me})}};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){recOn=false;toast('Permiso de micrófono denegado. Actívalo en el navegador.',5000);updMic()}
+    else if(e.error==='network'){toast('El dictado necesita conexión a internet.',4000)}else if(e.error==='audio-capture'){recOn=false;toast('No se encontró micrófono.',4000);updMic()}};
+  rec.onend=()=>{if(recOn)setTimeout(()=>{if(recOn)try{rec.start()}catch{}},250)};
+  recOn=true;try{rec.start()}catch{}updMic()}
+function micStop(){recOn=false;try{rec&&rec.stop()}catch{}subInt='';subRender();transmit({t:'sub',text:'',from:me});updMic()}
+$('#micBtn').onclick=()=>recOn?micStop():micStart();
+$('#bSub').onclick=()=>{if(panel('#subP')){updMic();renderTrans()}};
+const subSave=()=>{store.set('pz-sub',SUB);updMic();subRender()};
+$('#subLang').onclick=e=>{const b=e.target.closest('[data-l]');if(!b)return;SUB.lang=b.dataset.l;subSave();if(recOn){try{rec.onend=null;rec.stop()}catch{}recOn=false;micStart()}};
+$('#subSize').onclick=e=>{const b=e.target.closest('[data-s]');if(b){SUB.fs=+b.dataset.s;subSave()}};
+$('#subPos').onclick=e=>{const b=e.target.closest('[data-p]');if(b){SUB.pos=b.dataset.p;subSave()}};
+$('#subShow').onchange=e=>{SUB.show=e.target.checked;subSave()};
+const transTxt=()=>subLines.map(l=>'['+hm(l.ts)+'] '+l.text).join('\n');
+$('#trCopy').onclick=async()=>{if(!subLines.length)return;try{await navigator.clipboard.writeText(transTxt());toast('Transcripción copiada')}catch{toast('No se pudo copiar')}};
+$('#trDl').onclick=()=>{if(!subLines.length){toast('Aún no hay transcripción');return}dl(new Blob(['Transcripción de clase · '+new Date().toLocaleString('es-DO')+'\n\n'+transTxt()],{type:'text/plain'}),`Transcripción ${stamp()}.txt`)};
+$('#trClr').onclick=()=>{if(!subLines.length||!confirm('¿Borrar la transcripción en todos los dispositivos?'))return;subLines=[];subInt='';subRender();renderTrans();transmit({t:'subclr',from:me})};
+updMic();
+
 /* ---------- keyboard ---------- */
 document.addEventListener('keydown',e=>{
   if(e.target.matches('input,textarea'))return;
@@ -960,7 +1095,7 @@ function transmit(m,except){
   else if(hostConn&&hostConn.open){try{hostConn.send(m)}catch{}}
 }
 function onData(m,c){if(!m||typeof m!=='object'||typeof m.t!=='string')return;if(m.t==='full'&&isHost)return;apply(m);if(isHost&&m.t!=='full')transmit(m,c)}
-const snapshot=()=>({S,G,V,names,timer:{show:T.show,mode:T.mode,ms:tval(),run:T.run},cover:CV});
+const snapshot=()=>({S,G,V,msgs,subs:subLines,names,timer:{show:T.show,mode:T.mode,ms:tval(),run:T.run},cover:CV});
 const joinUrl=()=>location.origin+location.pathname+'?c='+code;
 function hostStatus(){const n=conns.filter(c=>c.open).length;status(n?`Código ${code} · ${n} conectado${n>1?'s':''}`:`Código ${code}`,n>0);$('#cCount').textContent=n?`${n} dispositivo${n>1?'s':''} conectado${n>1?'s':''}.`:'Ningún dispositivo conectado todavía.'}
 function startHost(){

@@ -306,7 +306,7 @@ body.pres #stage{padding:0}body.pres #wrap{border-radius:0;box-shadow:none}
     <p class="hint" id="cTurnSt"></p>
   </details>
   <div class="row"><button data-close>Cerrar</button></div>
-  <p class="hint" style="text-align:center;margin:10px 0 0">Versión 2026-12-02e · si algo no coincide entre equipos, recarga con Ctrl+F5</p>
+  <p class="hint" style="text-align:center;margin:10px 0 0">Versión 2026-12-02f · si algo no coincide entre equipos, recarga con Ctrl+F5</p>
 </div></div>
 
 <div class="modal" id="mdPick"><div class="card">
@@ -1195,11 +1195,11 @@ document.addEventListener('keydown',e=>{
 /* ---------- connection (PeerJS / WebRTC) ---------- */
 let peer=null,isHost=true,conns=[],hostConn=null,code=null,tries=0,retryT=0;
 const STUNS=[{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun2.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:global.stun.twilio.com:3478'}];
-let PCFG={config:{iceServers:STUNS}},turnOk=false;
+let PCFG={},turnOk=false;
 const TURNRE=/^https:\/\/[a-z0-9-]+\.metered\.live\/api\/v1\/turn\/credentials\?apiKey=[A-Za-z0-9_-]+$/;
 (()=>{const m=location.hash.match(/[#&]t=([^&]+)/);if(!m)return;try{const u=decodeURIComponent(m[1]);if(TURNRE.test(u))store.set('pz-turn',u)}catch{}history.replaceState(null,'',location.pathname+location.search)})();
 async function fetchTurn(u){const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);try{const r=await fetch(u,{signal:ctl.signal});const j=await r.json();return Array.isArray(j)&&j.length?j:null}catch{return null}finally{clearTimeout(t)}}
-async function loadTurn(){const u=store.get('pz-turn','');turnOk=false;PCFG={config:{iceServers:STUNS}};if(!u||!TURNRE.test(u))return;const j=await fetchTurn(u);if(j){PCFG={config:{iceServers:STUNS.concat(j)}};turnOk=true}}
+async function loadTurn(){const u=store.get('pz-turn','');turnOk=false;PCFG={};if(!u||!TURNRE.test(u))return;const j=await fetchTurn(u);if(j){const d=(window.peerjs&&peerjs.util&&peerjs.util.defaultConfig&&peerjs.util.defaultConfig.iceServers)||STUNS;PCFG={config:{iceServers:d.concat(j)}};turnOk=true}}
 async function probeRelay(ice){try{const pc=new RTCPeerConnection({iceServers:ice,iceTransportPolicy:'relay'});pc.createDataChannel('p');let n=0;pc.onicecandidate=e=>{if(e.candidate&&e.candidate.type==='relay')n++};
   await pc.setLocalDescription(await pc.createOffer());await new Promise(r=>setTimeout(r,5000));pc.close();return n}catch{return 0}}
 const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1240,7 +1240,7 @@ let jtries=0,jT=0;
 function failTry(c,why){if(isHost||code!==c||(hostConn&&hostConn.open))return;jtries++;status('Buscando pizarra '+c+'…');
   if(jtries===1)toast('Buscando la pizarra '+c+'. Revisa que esté abierta; se reintenta solo.',4000);if(jtries===3)askCode(c,why);
   try{hostConn&&hostConn.close()}catch{}if(peer&&peer.open){hostConn=peer.connect(PFX+c,{reliable:true});wire(c)}else joinHost(c)}
-function wire(c){const hc=hostConn;const to=setTimeout(()=>{if(hc===hostConn&&!hc.open)failTry(c,'net')},8000);
+function wire(c){const hc=hostConn;const to=setTimeout(()=>{if(hc===hostConn&&!hc.open)failTry(c,'net')},30000);
   hc.on('open',()=>{clearTimeout(to);if(hc!==hostConn)return;jtries=0;store.set('pz-last',c);status('Controlando '+c,true);toast('Conectado a la pizarra '+c);fillConnect()});
   hc.on('data',d=>onData(d,hc));
   hc.on('close',()=>{if(hc!==hostConn)return;status('Reconectando con '+c+'…');if(!isHost)setTimeout(()=>{if(!isHost&&code===c&&(!hostConn||!hostConn.open))joinHost(c)},3000)})}
@@ -1250,7 +1250,7 @@ function joinHost(c){
   c=String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){toast('Código no válido');return}
   if(c!==code)jtries=0;
   try{peer&&peer.destroy()}catch{};conns=[];isHost=false;code=c;status('Conectando a '+c+'…');
-  peer=new Peer(PCFG);const pp=peer;setTimeout(()=>{if(peer===pp&&!pp.open&&!isHost&&code===c)failTry(c)},12000);
+  peer=new Peer(PCFG);const pp=peer;setTimeout(()=>{if(peer===pp&&!pp.open&&!isHost&&code===c)failTry(c)},25000);
   peer.on('call',onCall);
   peer.on('disconnected',()=>{setTimeout(()=>{try{if(!peer.destroyed&&peer.disconnected)peer.reconnect()}catch{}},2000)});
   peer.on('open',()=>{
